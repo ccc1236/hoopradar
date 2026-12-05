@@ -7,6 +7,7 @@ import { SPIDER_AXES, formatAxisValue } from "../shared/spiderAxes.js";
 import { lastPlayedText } from "../shared/lastPlayed.js";
 import { updatedText } from "../pages/statusText.js";
 import { computeVerdict } from "../shared/verdict.js";
+import { yahooPosition } from "../content/yahoo.js";
 import type {
   GetSpiderDataRequest,
   GetSpiderDataResponse,
@@ -23,7 +24,7 @@ const STRIP_EMPTY_TEXT = "Click an axis to see rank and league average.";
 
 /** Sage slab look (see the 2026-12-05 radar card design). */
 const STYLES = `
-  :host { position: absolute; z-index: 2147483600; }
+  :host { position: absolute; z-index: 2147483600; text-align: left; }
   .slab {
     position: relative; width: ${PORTRAIT_WIDTH}px; box-sizing: border-box; padding: 10px; border-radius: 16px;
     background: linear-gradient(160deg, #eef1eb, #c9d0c6 55%, #e3e7e0);
@@ -128,6 +129,8 @@ interface OpenCard {
   pinned: boolean;
   /** Left edge of the portrait preview, page coordinates. */
   portraitLeft: number;
+  /** Yahoo's positions for the hovered row, or null. */
+  position: string | null;
 }
 
 export function createSpiderTooltipController(deps: SpiderTooltipDeps): SpiderTooltipHandle {
@@ -205,7 +208,7 @@ export function createSpiderTooltipController(deps: SpiderTooltipDeps): SpiderTo
     body.appendChild(renderSpiderChart(null));
     body.addEventListener("click", onAxisClick);
 
-    openCard = { host, yahooId: anchor.getAttribute("data-ys-playerid")!, pinned: false, portraitLeft: window.scrollX + r.left };
+    openCard = { host, yahooId: anchor.getAttribute("data-ys-playerid")!, pinned: false, portraitLeft: window.scrollX + r.left, position: yahooPosition(anchor.closest("tr") ?? anchor) };
     if (pin) applyPinned();
     void fetchAndRender();
   }
@@ -276,7 +279,8 @@ export function createSpiderTooltipController(deps: SpiderTooltipDeps): SpiderTo
     const sub  = root.querySelector('[data-role="sub"]')  as HTMLElement;
     const name = root.querySelector('[data-role="name"]') as HTMLElement;
     name.textContent = data.name;
-    sub.textContent  = `${data.team} · ${data.position} · ${perModeLabel(data.perMode)}`;
+    const position = openCard.position ?? data.position;
+    sub.textContent  = [data.team, position, perModeLabel(data.perMode)].filter(Boolean).join(" · ");
     root.querySelector('[data-role="last-played"]')?.remove();
     if (data.lastPlayed?.old) {
       const line = document.createElement("div");

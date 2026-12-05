@@ -1,6 +1,6 @@
 import type { YahooPlayer } from "../background/playerMapping.js";
 
-const TEAM_POS_RE = /^([A-Z]{2,4})\s*-\s*[A-Z,]+/;
+const TEAM_POS_RE = /^([A-Z]{2,4})\s*-\s*([A-Z,]+)/;
 
 /**
  * Find the main stats table on a Yahoo Fantasy page. Strategy: pick the table
@@ -68,6 +68,15 @@ function scrapeRow(row: HTMLTableRowElement): YahooPlayer | null {
   }
   if (!team) return null;
   return { yahooId, name, team };
+}
+
+/** Yahoo's position list for a row ("SF,PF"), from its "SAC - SF,PF" span. nba.com's tables carry no position. */
+export function yahooPosition(row: Element): string | null {
+  for (const span of Array.from(row.querySelectorAll<HTMLElement>("span"))) {
+    const m = TEAM_POS_RE.exec((span.textContent ?? "").trim());
+    if (m) return m[2]!;
+  }
+  return null;
 }
 
 export function scrapePlayers(): YahooPlayer[] {

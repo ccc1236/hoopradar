@@ -110,6 +110,24 @@ describe("spider tooltip controller", () => {
     expect(fresh.querySelector('[data-role="stale"]')).toBeNull();
   });
 
+  it("shows Yahoo's position for the player, since nba.com sends none", async () => {
+    const span = document.createElement("span");
+    span.textContent = "PHX - SG,SF";
+    document.querySelector('a[data-ys-playerid]')!.after(span);
+    const root = await openWith({ ...fullData, position: "" });
+    expect(root.querySelector('[data-role="sub"]')!.textContent).toBe("PHX · SG,SF · Per Game");
+  });
+
+  it("leaves out the position when Yahoo has none", async () => {
+    const root = await openWith({ ...fullData, position: "" });
+    expect(root.querySelector('[data-role="sub"]')!.textContent).toBe("PHX · Per Game");
+  });
+
+  it("left-aligns the card even when Yahoo centres its page text", async () => {
+    const root = await openWith(fullData);
+    expect(root.querySelector("style")!.textContent).toMatch(/:host \{[^}]*text-align: left/);
+  });
+
   it("does not mount a card on bare mouseover before 300ms", () => {
     mouseover();
     vi.advanceTimersByTime(200);

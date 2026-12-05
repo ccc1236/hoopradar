@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { cellAtColumn, columnOf, findStatsTable, scrapePlayers } from "../../src/content/yahoo.js";
+import { cellAtColumn, columnOf, findStatsTable, scrapePlayers, yahooPosition } from "../../src/content/yahoo.js";
 
 const FIXTURE_DIR = resolve(__dirname, "../fixtures/yahoo");
 
@@ -75,5 +75,18 @@ describe("column helpers (colspan-aware)", () => {
     const { head, body } = mkRows();
     expect(cellAtColumn(body, columnOf(head.children[2]!))?.textContent).toBe("33.5");
     expect(cellAtColumn(body, 99)).toBeNull();
+  });
+});
+
+describe("yahooPosition", () => {
+  it("reads the positions from the row's team span", () => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td><a data-ys-playerid="1">P</a><span>SAC - SF,PF</span></td>`;
+    expect(yahooPosition(tr)).toBe("SF,PF");
+  });
+  it("is null when the row has no team span", () => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td><a data-ys-playerid="1">P</a></td>`;
+    expect(yahooPosition(tr)).toBeNull();
   });
 });
