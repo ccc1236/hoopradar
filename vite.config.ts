@@ -22,6 +22,7 @@ export default defineConfig({
       ["test/unit/myTeamTab.test.ts", "jsdom"],
       ["test/unit/wrong-tab-banner.test.ts", "jsdom"],
       ["test/unit/radar-fonts.test.ts", "jsdom"],
+      ["test/unit/moves-table.test.ts", "jsdom"],
     ],
   },
 });
