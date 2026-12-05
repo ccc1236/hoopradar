@@ -389,11 +389,11 @@ it("shows '-' style placeholders for a missing L10 window", () => {
   const svg = renderSpiderChart(d);
   expect(svg.querySelector('polygon[data-window="L10"]')).toBeNull();
   const l10 = svg.querySelector("text[data-role='axis-value'][data-window='L10']");
-  expect(l10!.textContent).toBe("—"); // formatAxisValue's existing placeholder
+  expect(l10!.textContent).toBe(formatAxisValue("PTS", null)); // the existing placeholder
 });
 ```
 
-Keep the existing label test: the TO axis label text is still `TO↓` (arrows live in a child `tspan`, so read the label with its first text node, or change the assertion to `startsWith`). The missing-value placeholder comes from the existing `formatAxisValue` and is not changed by this plan.
+Import `formatAxisValue` from `../../src/shared/spiderAxes.js` for that test. Keep the existing label test: the TO axis label text is still `TO↓` (arrows live in a child `tspan`, so read the label with its first text node, or change the assertion to `startsWith`). The missing-value placeholder comes from the existing `formatAxisValue` and is not changed by this plan.
 
 - [ ] **Step 2: Run to verify the new tests fail**
 
