@@ -27,6 +27,22 @@ const fullData: SpiderData = {
   },
 };
 
+// All nine axes, trending up (L5 beats Season on 6 of 9, down on 3).
+const AXIS_KEYS = ["FG3M", "PTS", "REB", "AST", "STL", "BLK", "TOV", "TS_PCT", "USG_PCT"] as const;
+function fullSlice(pcts: number[]): NonNullable<SpiderData["windows"]["season"]> {
+  const s: NonNullable<SpiderData["windows"]["season"]> = { values: {}, percentiles: {}, ranks: {}, n: {}, leagueAvg: {} };
+  AXIS_KEYS.forEach((k, i) => { s.percentiles[k] = pcts[i]!; s.values[k] = pcts[i]! / 10; s.ranks[k] = 101 - pcts[i]!; s.n[k] = 240; s.leagueAvg[k] = 5; });
+  return s;
+}
+const trendingUpData: SpiderData = {
+  name: "Jalen Johnson", team: "ATL", position: "F", perMode: "PerGame",
+  windows: {
+    season: fullSlice([55, 80, 88, 78, 75, 60, 30, 62, 79]),
+    L10:    fullSlice([62, 77, 91, 82, 70, 64, 36, 68, 76]),
+    L5:     fullSlice([74, 72, 94, 88, 58, 68, 52, 76, 72]),
+  },
+};
+
 describe("spider tooltip controller", () => {
   let send: ReturnType<typeof vi.fn<[GetSpiderDataRequest], Promise<GetSpiderDataResponse>>>;
   let controller: ReturnType<typeof createSpiderTooltipController>;
@@ -50,6 +66,7 @@ describe("spider tooltip controller", () => {
     });
   });
   afterEach(() => {
+    Object.defineProperty(window, "innerWidth", { value: 1024, configurable: true });
     controller.teardown();
     vi.useRealTimers();
     document.body.innerHTML = "";
@@ -341,5 +358,66 @@ describe("spider tooltip controller", () => {
     await vi.waitFor(() => expect(send.mock.calls.length).toBe(callsBefore + 1));
     await vi.waitFor(() => expect(stripText()).toContain("35th of 236"));
     expect(stripText()).not.toContain("Click an axis");
+  });
+
+  function shadow(): ShadowRoot {
+    return document.querySelector(".hoopradar-spider-host")!.shadowRoot!;
+  }
+
+  it("shows the verdict banner after data arrives", async () => {
+    const root = await openWith(trendingUpData);
+    await vi.waitFor(() => expect(root.querySelector('[data-role="verdict"]')!.getAttribute("data-kind")).toBe("up"));
+    const v = root.querySelector('[data-role="verdict"]')!;
+    expect(v.textContent).toContain("Trending up");
+    expect(v.textContent).toContain("▲ 6/9");
+  });
+
+  it("the hover preview has no table, no close button, and shows the hint", async () => {
+    const root = await openWith(trendingUpData);
+    expect(root.querySelector('[data-role="table"] table')).toBeNull();
+    expect(root.querySelector('[data-role="close"]')).toBeNull();
+    expect(root.querySelector('[data-role="hint"]')).not.toBeNull();
+  });
+
+  it("pinning an open preview upgrades the same card to landscape with the moves table", async () => {
+    Object.defineProperty(window, "innerWidth", { value: 1400, configurable: true });
+    const root = await openWith(trendingUpData);
+    click();
+    await vi.waitFor(() => expect(root.querySelector(".slab")!.classList.contains("pinned")).toBe(true));
+    expect(document.querySelectorAll(".hoopradar-spider-host").length).toBe(1);
+    expect(shadow()).toBe(root);
+    expect(root.querySelector(".slab")!.classList.contains("landscape")).toBe(true);
+    expect(root.querySelectorAll('tr[data-role="move"]').length).toBe(6);
+    expect(root.querySelector('[data-role="hint"]')).toBeNull();
+  });
+
+  it("stays portrait with the table when the window is too narrow", async () => {
+    Object.defineProperty(window, "innerWidth", { value: 600, configurable: true });
+    send.mockResolvedValue({ type: "getSpiderDataResponse", ok: true, data: trendingUpData });
+    click();
+    await vi.waitFor(() => {
+      const slab = shadow().querySelector(".slab")!;
+      expect(slab.classList.contains("portrait")).toBe(true);
+      expect(slab.querySelectorAll('tr[data-role="move"]').length).toBeGreaterThan(0);
+    });
+  });
+
+  it("shows back from absence instead of a verdict", async () => {
+    const root = await openWith({ ...trendingUpData, lastPlayed: { date: "2026-10-12T00:00:00", daysAgo: 21, teamGamesSince: 9, old: true } });
+    await vi.waitFor(() => expect(root.querySelector('[data-role="verdict"]')!.getAttribute("data-kind")).toBe("absent"));
+    expect(root.querySelector('[data-role="verdict"]')!.textContent).toContain("Last 5 are from before Oct 12");
+  });
+
+  it("keeps the card pinned with the table and open strip after a per-mode change", async () => {
+    send.mockResolvedValue({ type: "getSpiderDataResponse", ok: true, data: trendingUpData });
+    click();
+    await vi.waitFor(() => expect(shadow().querySelectorAll('tr[data-role="move"]').length).toBe(6));
+    const root = shadow();
+    clickAxis("PTS");
+    controller.onPerModeChange();
+    await vi.waitFor(() => expect(send).toHaveBeenCalledTimes(2));
+    await vi.waitFor(() => expect(root.querySelectorAll('tr[data-role="move"]').length).toBe(6));
+    expect(root.querySelector(".slab")!.classList.contains("pinned")).toBe(true);
+    expect(root.querySelector('[data-role="strip"]')!.textContent).toContain("Rank");
   });
 });

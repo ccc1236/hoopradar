@@ -1,6 +1,10 @@
-import { renderSpiderChart } from "./spider-chart.js";
+import { renderSpiderChart, WINDOW_COLORS } from "./spider-chart.js";
+import { renderMovesTable } from "./moves-table.js";
+import { ensureRadarFonts, FONT_BODY, FONT_DISPLAY } from "./radar-fonts.js";
+import { pinnedPlacement, PORTRAIT_WIDTH, LANDSCAPE_WIDTH } from "./radarPlacement.js";
 import { SPIDER_AXES, formatAxisValue } from "../shared/spiderAxes.js";
 import { lastPlayedText } from "../shared/lastPlayed.js";
+import { computeVerdict } from "../shared/verdict.js";
 import type {
   GetSpiderDataRequest,
   GetSpiderDataResponse,
@@ -11,50 +15,88 @@ import type { PerModeKey, WindowKey } from "../shared/types.js";
 
 const HOVER_DELAY_MS = 300;
 const HOST_CLASS = "hoopradar-spider-host";
+const HINT_TEXT = "Click the name to pin and see the biggest moves";
+const FOOTNOTE_TEXT = "Bar and number: change in league percentile. TO counts as better when lower. Click an axis for its rank.";
+const STRIP_EMPTY_TEXT = "Click an axis to see rank and league average.";
 
+/** Sage slab look (see the 2026-12-05 radar card design). */
 const STYLES = `
   :host { position: absolute; z-index: 2147483600; }
-  .card {
-    width: 340px;
-    background: #1F3645;
-    border-radius: 12px;
-    box-shadow: 0 10px 30px rgba(0,0,0,.25);
-    color: #E5E7EB;
-    font: 13px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
-    overflow: hidden;
+  .slab {
+    position: relative; width: ${PORTRAIT_WIDTH}px; box-sizing: border-box; padding: 10px; border-radius: 16px;
+    background: linear-gradient(160deg, #eef1eb, #c9d0c6 55%, #e3e7e0);
+    box-shadow: 0 14px 34px rgba(30,40,35,.25), inset 0 0 0 1px rgba(0,0,0,.14);
+    color: #2c3631; font: 13px/1.4 ${FONT_BODY};
   }
-  .header {
-    display: flex; align-items: flex-start; justify-content: space-between;
-    padding: 12px 14px 6px;
-    border-bottom: 1px solid rgba(255,255,255,.08);
-  }
-  .name { font-weight: 600; font-size: 14px; }
-  .sub  { color: #9CA3AF; font-size: 11px; margin-top: 1px; }
-  .last-played { color: #F59E0B; font-size: 11px; margin-top: 1px; }
-  .close {
-    background: none; border: none; color: #9CA3AF;
-    font-size: 18px; cursor: pointer; line-height: 1; padding: 0; margin-top: -2px;
-  }
-  .body { padding: 8px 4px 4px; }
-  .legend {
-    display: flex; justify-content: center; gap: 14px;
-    padding: 0 14px 12px; font-size: 11px;
-  }
+  .slab.pinned.landscape { width: ${LANDSCAPE_WIDTH}px; }
+  .plate { position: relative; background: #2c3631; color: #edf0ea; border-radius: 8px; padding: 10px 40px 11px 14px; margin-bottom: 8px; }
+  .sub { font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #a9b4ad; }
+  .name { font: 800 27px/1 ${FONT_DISPLAY}; margin-top: 3px; letter-spacing: -.005em; }
+  .last-played { color: #f0c35a; font-size: 11px; margin-top: 4px; }
+  .close { position: absolute; top: 6px; right: 10px; background: none; border: none; color: #a9b4ad; font-size: 18px; line-height: 1; cursor: pointer; padding: 2px; }
+  .card { border: 4px solid #3b6ea8; border-radius: 10px; overflow: hidden; background: #f6f8f3;
+    display: grid; grid-template-columns: 1fr; grid-template-areas: "verdict" "window"; }
+  .pinned.portrait .card { grid-template-areas: "verdict" "window" "table" "foot"; }
+  .pinned.landscape .card { grid-template-columns: 324px 1fr; grid-template-rows: auto 1fr auto; grid-template-areas: "window verdict" "window table" "window foot"; }
+  .pinned.landscape .verdict, .pinned.landscape .table, .pinned.landscape .foot { border-left: 1px solid #d2d9ce; }
+
+  .verdict { grid-area: verdict; display: flex; align-items: center; gap: 10px; padding: 10px 12px; min-height: 40px;
+    background: #e6e9e4; border-bottom: 2px solid #3b6ea8; }
+  .verdict[hidden] { display: none; }
+  .verdict .grade { flex: none; display: grid; place-items: center; width: 46px; height: 40px; border-radius: 6px; background: #66716b; color: #fff; }
+  .verdict .grade .a { font: 800 15px/1 ${FONT_DISPLAY}; white-space: nowrap; }
+  .verdict .grade .b { font-size: 9px; font-weight: 700; letter-spacing: .06em; opacity: .9; }
+  .verdict .big { font: 800 20px/1 ${FONT_DISPLAY}; text-transform: uppercase; letter-spacing: .02em; color: #3f4a45; white-space: nowrap; }
+  .verdict .small { font-size: 11.5px; color: #4c5752; margin-top: 2px; }
+  .verdict[data-kind="up"] { background: #dcefe0; }
+  .verdict[data-kind="up"] .grade { background: #2f7d46; }
+  .verdict[data-kind="up"] .big { color: #1f5a33; }
+  .verdict[data-kind="cool"] { background: #f6dedb; }
+  .verdict[data-kind="cool"] .grade { background: #b8473d; }
+  .verdict[data-kind="cool"] .big { color: #8a2f27; }
+
+  .window { grid-area: window; background: radial-gradient(circle at 50% 46%, #fbfcf9, #edf0ea 70%); }
+  .body svg { display: block; margin: 0 auto; }
+  .legend { display: flex; justify-content: center; gap: 14px; padding: 0 0 8px; font-size: 11px; color: #66716b; }
   .legend span { display: flex; align-items: center; gap: 5px; }
-  .legend i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
-  .legend .s { background: #9CA3AF; opacity: .5; }
-  .legend .t { background: #0ABAB5; opacity: .7; }
-  .legend .g { background: #F59E0B; }
+  .legend i { width: 14px; height: 10px; border-radius: 2px; display: inline-block; box-sizing: border-box; }
+  .legend .s { border: 2px dashed ${WINDOW_COLORS.season.line}; }
+  .legend .t { background: ${WINDOW_COLORS.L10.line}; }
+  .legend .g { background: ${WINDOW_COLORS.L5.line}; }
   .legend [data-dim="1"] { opacity: 0.35; }
-  .msg { padding: 30px 16px 26px; text-align: center; color: #E5E7EB; font-size: 12px; }
-  .strip { border-top: 1px solid rgba(255,255,255,.12); padding: 10px 14px 12px; }
-  .strip.empty { color: #6b7280; font-size: 12px; font-style: italic; }
-  .strip .stat { font-size: 13px; font-weight: 600; margin-bottom: 6px; }
-  .strip .stat .ctx { color: #9CA3AF; font-weight: 400; }
+  .hint { text-align: center; font-size: 11px; color: #66716b; padding: 0 0 9px; }
+  .msg { padding: 30px 16px 26px; text-align: center; color: #4c5752; font-size: 12px; }
+
+  .table { grid-area: table; }
+  .table table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .table th { font-size: 9.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #66716b; text-align: right; padding: 7px 6px 5px 0; }
+  .table th:first-child { text-align: left; padding-left: 12px; }
+  .table th:last-child { text-align: center; padding: 7px 12px 5px 4px; }
+  .table td { padding: 6px 6px 6px 0; border-top: 1px solid #e0e5dc; text-align: right; font-variant-numeric: tabular-nums; color: #66716b; }
+  .table td:first-child { text-align: left; padding-left: 12px; color: #2c3631; font-weight: 700; }
+  .table td.l10 { color: ${WINDOW_COLORS.L10.text}; }
+  .table td.l5 { color: ${WINDOW_COLORS.L5.text}; font-weight: 700; }
+  .table td.barcell { padding-left: 4px; padding-right: 12px; }
+  .bar { position: relative; width: 104px; height: 10px; margin: 0 auto; }
+  .bar::before { content: ""; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: #b8c2b3; }
+  .bar i { position: absolute; top: 0; height: 10px; border-radius: 2px; }
+  .bar i.p { left: 50%; background: #4f9a63; }
+  .bar i.m { right: 50%; background: #c45a4f; }
+  .bar b { position: absolute; top: -1px; font-size: 10px; line-height: 12px; }
+  .bar b.p { right: -2px; color: #2f7d46; }
+  .bar b.m { left: -2px; color: #b8473d; }
+
+  .foot { grid-area: foot; border-top: 1px solid #d2d9ce; }
+  .footnote { font-size: 10.5px; color: #66716b; padding: 6px 12px 9px; }
+  .strip { padding: 8px 12px 10px; }
+  .strip.empty { display: none; }
+  .foot.axis .footnote { display: none; }
+  .strip .stat { font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+  .strip .stat .ctx { color: #66716b; font-weight: 400; }
   .strip .grid { display: flex; gap: 14px; font-size: 13px; }
-  .strip .lbl { color: #9CA3AF; font-size: 11px; }
-  .strip .val { font-weight: 600; }
-  .strip .you { color: #F59E0B; }
+  .strip .lbl { color: #66716b; font-size: 11px; }
+  .strip .val { font-weight: 700; }
+  .strip .you { color: ${WINDOW_COLORS.L5.text}; }
   [data-role="loading"] { animation: hoopradar-pulse 1.1s ease-in-out infinite; }
   @keyframes hoopradar-pulse { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
 `;
@@ -113,8 +155,14 @@ export function createSpiderTooltipController(deps: SpiderTooltipDeps): SpiderTo
     return a;
   }
 
-  function mount(anchor: HTMLAnchorElement, pinned: boolean): void {
+  function q<T extends Element = HTMLElement>(sel: string): T | null {
+    return openCard?.host.shadowRoot?.querySelector<T>(sel) ?? null;
+  }
+
+  /** Mounts the portrait hover preview; `pin` upgrades it straight away. */
+  function mount(anchor: HTMLAnchorElement, pin: boolean): void {
     dismiss();
+    ensureRadarFonts();
     const host = document.createElement("div");
     host.classList.add(HOST_CLASS);
     const r = anchor.getBoundingClientRect();
@@ -123,35 +171,75 @@ export function createSpiderTooltipController(deps: SpiderTooltipDeps): SpiderTo
     const root = host.attachShadow({ mode: "open" });
     root.innerHTML = `
       <style>${STYLES}</style>
-      <div class="card">
-        <div class="header">
-          <div>
-            <div class="name" data-role="name">${anchor.textContent?.trim() ?? ""}</div>
-            <div class="sub"  data-role="sub"></div>
+      <div class="slab">
+        <div class="plate" data-role="plate">
+          <div class="sub" data-role="sub"></div>
+          <div class="name" data-role="name"></div>
+        </div>
+        <div class="card">
+          <div class="verdict" data-role="verdict"><span class="small" data-role="loading">Loading...</span></div>
+          <div class="window" data-role="window">
+            <div class="body" data-role="body"></div>
+            <div class="legend">
+              <span data-window="season"><i class="s"></i>Season</span>
+              <span data-window="L10"><i class="t"></i>L10</span>
+              <span data-window="L5"><i class="g"></i>L5</span>
+            </div>
+            <div class="hint" data-role="hint">${HINT_TEXT}</div>
           </div>
-          ${pinned ? '<button class="close" data-role="close">&times;</button>' : ""}
         </div>
-        <div class="body" data-role="body"></div>
-        <div class="legend">
-          <span data-window="season"><i class="s"></i>Season</span>
-          <span data-window="L10"><i class="t"></i>L10</span>
-          <span data-window="L5"><i class="g"></i>L5</span>
-        </div>
-        ${pinned ? '<div class="strip empty" data-role="strip">Click an axis to see rank and league average.</div>' : ""}
       </div>
     `;
+    (root.querySelector('[data-role="name"]') as HTMLElement).textContent = anchor.textContent?.trim() ?? "";
     document.body.appendChild(host);
 
     const body = root.querySelector('[data-role="body"]') as HTMLElement;
     body.appendChild(renderSpiderChart(null));
     body.addEventListener("click", onAxisClick);
 
-    openCard = { host, yahooId: anchor.getAttribute("data-ys-playerid")!, pinned };
-    if (pinned) {
-      const close = root.querySelector<HTMLButtonElement>('[data-role="close"]');
-      close?.addEventListener("click", dismiss);
-    }
+    openCard = { host, yahooId: anchor.getAttribute("data-ys-playerid")!, pinned: false };
+    if (pin) applyPinned();
     void fetchAndRender();
+  }
+
+  /** Turns the open preview into the pinned card: close button, table, footnote and strip, placement. */
+  function applyPinned(): void {
+    if (!openCard || openCard.pinned) return;
+    openCard.pinned = true;
+    const root = openCard.host.shadowRoot!;
+    const slab = root.querySelector(".slab") as HTMLElement;
+    root.querySelector('[data-role="hint"]')?.remove();
+
+    const close = document.createElement("button");
+    close.className = "close";
+    close.dataset["role"] = "close";
+    close.setAttribute("aria-label", "Close");
+    close.textContent = "×";
+    close.addEventListener("click", dismiss);
+    root.querySelector('[data-role="plate"]')!.appendChild(close);
+
+    const card = root.querySelector(".card") as HTMLElement;
+    const tableWrap = document.createElement("div");
+    tableWrap.className = "table";
+    tableWrap.dataset["role"] = "table";
+    const foot = document.createElement("div");
+    foot.className = "foot";
+    foot.dataset["role"] = "foot";
+    const note = document.createElement("div");
+    note.className = "footnote";
+    note.textContent = FOOTNOTE_TEXT;
+    const strip = document.createElement("div");
+    strip.className = "strip empty";
+    strip.dataset["role"] = "strip";
+    strip.textContent = STRIP_EMPTY_TEXT;
+    foot.append(note, strip);
+    card.append(tableWrap, foot);
+
+    const cardLeft = parseFloat(openCard.host.style.left || "0") - window.scrollX;
+    const placement = pinnedPlacement(cardLeft, window.innerWidth);
+    slab.classList.add("pinned", placement.layout);
+    openCard.host.style.left = `${window.scrollX + placement.left}px`;
+    if (currentData) renderTable();
   }
 
   async function fetchAndRender(): Promise<void> {
@@ -188,21 +276,69 @@ export function createSpiderTooltipController(deps: SpiderTooltipDeps): SpiderTo
       line.className = "last-played";
       line.dataset["role"] = "last-played";
       line.textContent = lastPlayedText(data.lastPlayed);
-      sub.after(line);
+      name.after(line);
     }
+    renderVerdict(data);
     const body = root.querySelector('[data-role="body"]') as HTMLElement;
     body.replaceChildren(renderSpiderChart(data, activeAxisKey));
     for (const slot of ["season", "L10", "L5"] as const) {
       const el = root.querySelector(`.legend [data-window="${slot}"]`) as HTMLElement | null;
       if (el) el.dataset["dim"] = data.windows[slot] ? "0" : "1";
     }
+    renderTable();
     renderStrip();
+  }
+
+  function renderVerdict(data: SpiderData): void {
+    const el = q('[data-role="verdict"]');
+    if (!el) return;
+    const v = computeVerdict(data);
+    el.hidden = false;
+    el.dataset["kind"] = v.kind;
+    el.replaceChildren();
+    if (v.grade) {
+      const grade = document.createElement("div");
+      grade.className = "grade";
+      const a = document.createElement("span");
+      a.className = "a";
+      a.textContent = v.grade;
+      const b = document.createElement("span");
+      b.className = "b";
+      b.textContent = "L5";
+      grade.append(a, b);
+      el.appendChild(grade);
+    }
+    const text = document.createElement("div");
+    const big = document.createElement("div");
+    big.className = "big";
+    big.textContent = v.headline;
+    text.appendChild(big);
+    if (v.sub) {
+      const small = document.createElement("div");
+      small.className = "small";
+      small.textContent = v.sub;
+      text.appendChild(small);
+    }
+    el.appendChild(text);
+  }
+
+  function renderTable(): void {
+    const wrap = q('[data-role="table"]');
+    if (!wrap || !currentData) return;
+    const t = renderMovesTable(currentData);
+    wrap.replaceChildren(...(t ? [t] : []));
   }
 
   function renderMessage(text: string): void {
     if (!openCard) return;
-    const body = openCard.host.shadowRoot!.querySelector('[data-role="body"]') as HTMLElement;
-    body.innerHTML = `<div class="msg">${text}</div>`;
+    const root = openCard.host.shadowRoot!;
+    const body = root.querySelector('[data-role="body"]') as HTMLElement;
+    const msg = document.createElement("div");
+    msg.className = "msg";
+    msg.textContent = text;
+    body.replaceChildren(msg);
+    const verdict = root.querySelector('[data-role="verdict"]') as HTMLElement | null;
+    if (verdict) verdict.hidden = true;
   }
 
   function perModeLabel(p: PerModeKey): string {
@@ -226,11 +362,13 @@ export function createSpiderTooltipController(deps: SpiderTooltipDeps): SpiderTo
 
   function renderStrip(): void {
     if (!openCard?.pinned) return;
-    const strip = openCard.host.shadowRoot!.querySelector('[data-role="strip"]') as HTMLElement | null;
-    if (!strip) return;
+    const strip = q('[data-role="strip"]');
+    const foot = q('[data-role="foot"]');
+    if (!strip || !foot) return;
+    foot.classList.toggle("axis", activeAxisKey !== null);
     if (!activeAxisKey) {
       strip.className = "strip empty";
-      strip.textContent = "Click an axis to see rank and league average.";
+      strip.textContent = STRIP_EMPTY_TEXT;
       return;
     }
     const key = activeAxisKey;
@@ -245,7 +383,7 @@ export function createSpiderTooltipController(deps: SpiderTooltipDeps): SpiderTo
     const pct = slice?.percentiles[key];
 
     if (slice === null || rank === undefined || val === undefined) {
-      strip.className = "strip empty";
+      strip.className = "strip";
       strip.textContent = `${label} - no ${windowLabel(w)} data`;
       return;
     }
@@ -255,15 +393,15 @@ export function createSpiderTooltipController(deps: SpiderTooltipDeps): SpiderTo
       <div class="stat">${label} <span class="ctx">· ${ctx}</span></div>
       <div class="grid">
         <div><div class="lbl">Rank</div><div class="val">${ordinal(rank)} of ${nVal ?? "?"}</div></div>
-        <div><div class="lbl">League avg</div><div class="val">${avg !== undefined ? formatAxisValue(key, avg) : "—"}</div></div>
+        <div><div class="lbl">League avg</div><div class="val">${avg !== undefined ? formatAxisValue(key, avg) : "-"}</div></div>
         <div><div class="lbl">Player</div><div class="val you">${formatAxisValue(key, val)}</div></div>
-        <div><div class="lbl">Percentile</div><div class="val">${pct !== undefined ? ordinal(Math.round(pct)) : "—"}</div></div>
+        <div><div class="lbl">Percentile</div><div class="val">${pct !== undefined ? ordinal(Math.round(pct)) : "-"}</div></div>
       </div>`;
   }
 
   function redrawChart(): void {
-    if (!openCard) return;
-    const body = openCard.host.shadowRoot!.querySelector('[data-role="body"]') as HTMLElement;
+    const body = q('[data-role="body"]');
+    if (!body) return;
     body.replaceChildren(renderSpiderChart(currentData, activeAxisKey));
   }
 
@@ -300,6 +438,11 @@ export function createSpiderTooltipController(deps: SpiderTooltipDeps): SpiderTo
     if (!a) return;
     e.preventDefault();
     e.stopPropagation();
+    if (hoverTimer !== null) { clearTimeout(hoverTimer); hoverTimer = null; }
+    if (openCard && !openCard.pinned && openCard.yahooId === a.getAttribute("data-ys-playerid")) {
+      applyPinned();
+      return;
+    }
     mount(a, true);
   }
   function onKeyDown(e: KeyboardEvent): void {
