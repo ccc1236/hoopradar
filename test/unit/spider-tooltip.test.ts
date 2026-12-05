@@ -420,4 +420,14 @@ describe("spider tooltip controller", () => {
     expect(root.querySelector(".slab")!.classList.contains("pinned")).toBe(true);
     expect(root.querySelector('[data-role="strip"]')!.textContent).toContain("Rank");
   });
+
+  it("stays portrait when there is nothing to compare", async () => {
+    Object.defineProperty(window, "innerWidth", { value: 1400, configurable: true });
+    send.mockResolvedValue({ type: "getSpiderDataResponse", ok: true, data: { ...trendingUpData, windows: { ...trendingUpData.windows, season: null } } });
+    click();
+    await vi.waitFor(() => expect(shadow().querySelector('[data-role="verdict"]')!.getAttribute("data-kind")).toBe("none"));
+    const slab = shadow().querySelector(".slab")!;
+    expect(slab.classList.contains("portrait")).toBe(true);
+    expect(slab.classList.contains("landscape")).toBe(false);
+  });
 });

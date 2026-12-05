@@ -124,6 +124,8 @@ interface OpenCard {
   host: HTMLDivElement;
   yahooId: string;
   pinned: boolean;
+  /** Left edge of the portrait preview, page coordinates. */
+  portraitLeft: number;
 }
 
 export function createSpiderTooltipController(deps: SpiderTooltipDeps): SpiderTooltipHandle {
@@ -197,7 +199,7 @@ export function createSpiderTooltipController(deps: SpiderTooltipDeps): SpiderTo
     body.appendChild(renderSpiderChart(null));
     body.addEventListener("click", onAxisClick);
 
-    openCard = { host, yahooId: anchor.getAttribute("data-ys-playerid")!, pinned: false };
+    openCard = { host, yahooId: anchor.getAttribute("data-ys-playerid")!, pinned: false, portraitLeft: window.scrollX + r.left };
     if (pin) applyPinned();
     void fetchAndRender();
   }
@@ -235,8 +237,7 @@ export function createSpiderTooltipController(deps: SpiderTooltipDeps): SpiderTo
     foot.append(note, strip);
     card.append(tableWrap, foot);
 
-    const cardLeft = parseFloat(openCard.host.style.left || "0") - window.scrollX;
-    const placement = pinnedPlacement(cardLeft, window.innerWidth);
+    const placement = pinnedPlacement(openCard.portraitLeft - window.scrollX, window.innerWidth);
     slab.classList.add("pinned", placement.layout);
     openCard.host.style.left = `${window.scrollX + placement.left}px`;
     if (currentData) renderTable();
@@ -327,6 +328,12 @@ export function createSpiderTooltipController(deps: SpiderTooltipDeps): SpiderTo
     if (!wrap || !currentData) return;
     const t = renderMovesTable(currentData);
     wrap.replaceChildren(...(t ? [t] : []));
+    // Nothing to compare: the pinned card stays portrait (spec).
+    const slab = q(".slab");
+    if (!t && openCard && slab?.classList.contains("landscape")) {
+      slab.classList.replace("landscape", "portrait");
+      openCard.host.style.left = `${openCard.portraitLeft}px`;
+    }
   }
 
   function renderMessage(text: string): void {
