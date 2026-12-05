@@ -37,7 +37,8 @@
   <rect y="56" width="1200" height="5" fill="#1b1310"/>
   <rect y="554" width="1200" height="5" fill="#1b1310"/>
   <rect y="559" width="1200" height="71" fill="#b9521f"/><rect y="559" width="1200" height="71" fill="url(#leather)"/><rect y="559" width="1200" height="71" fill="url(#shadeTop)"/>
-  <text x="600" y="604" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="26" font-weight="700" fill="#fff3e6">hoopradar.app</text>
+  <!-- right-aligned: X lays the card title over the bottom-left corner -->
+  <text x="1150" y="604" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="26" font-weight="700" fill="#fff3e6">hoopradar.app</text>
   <!-- logo + wordmark -->
   <g transform="translate(72 110) scale(0.75)">
     <rect width="128" height="128" rx="24" fill="url(#bluemoon)"/>
@@ -53,5 +54,5 @@
     <tspan x="68" y="355">You see who's</tspan>
     <tspan x="68" y="440" fill="#ff8a3d">under the radar</tspan><tspan fill="#22313d">.</tspan>
   </text>
-  <text x="72" y="500" font-family="Segoe UI, Arial, sans-serif" font-size="26" fill="#3d4b57">Free Chrome extension for Yahoo Fantasy Basketball</text>
+  <text font-family="Segoe UI, Arial, sans-serif" font-size="26" fill="#3d4b57"><tspan x="72" y="494">Free extension for Yahoo Fantasy Basketball</tspan><tspan x="72" y="528">Chrome, Edge and Brave</tspan></text>
 </svg>
