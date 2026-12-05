@@ -105,4 +105,17 @@ describe("buildSpiderData", () => {
     if (!out.ok) throw new Error("unreachable");
     expect(out.data.windows.L5).toBeNull();
   });
+
+  it("passes on the date of saved data when a refresh failed", async () => {
+    const fetcher = vi.fn().mockResolvedValue([row(1, "A. Player", "PHX", { PTS: 20 })]);
+    const args = { yahooId: "5", perMode: "PerGame" as const, mapping: new Map([["5", 1]]), fetchMergedForWindow: fetcher };
+
+    const stale = await buildSpiderData({ ...args, getStaleSince: () => 1762128000000 });
+    if (!stale.ok) throw new Error("unreachable");
+    expect(stale.data.staleSince).toBe(1762128000000);
+
+    const fresh = await buildSpiderData({ ...args, getStaleSince: () => null });
+    if (!fresh.ok) throw new Error("unreachable");
+    expect(fresh.data.staleSince).toBeUndefined();
+  });
 });

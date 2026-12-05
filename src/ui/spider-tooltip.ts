@@ -5,6 +5,7 @@ import { pinnedPlacement, PORTRAIT_WIDTH, LANDSCAPE_WIDTH } from "./radarPlaceme
 import { dropInRows, fadeOutAndRemove, glideToPinned } from "./radar-glide.js";
 import { SPIDER_AXES, formatAxisValue } from "../shared/spiderAxes.js";
 import { lastPlayedText } from "../shared/lastPlayed.js";
+import { updatedText } from "../pages/statusText.js";
 import { computeVerdict } from "../shared/verdict.js";
 import type {
   GetSpiderDataRequest,
@@ -283,6 +284,14 @@ export function createSpiderTooltipController(deps: SpiderTooltipDeps): SpiderTo
       line.dataset["role"] = "last-played";
       line.textContent = lastPlayedText(data.lastPlayed);
       name.after(line);
+    }
+    root.querySelector('[data-role="stale"]')?.remove();
+    if (data.staleSince !== undefined) {
+      const line = document.createElement("div");
+      line.className = "last-played";
+      line.dataset["role"] = "stale";
+      line.textContent = updatedText({ staleSince: data.staleSince }, new Date());
+      sub.parentElement?.append(line);
     }
     renderVerdict(data);
     const body = root.querySelector('[data-role="body"]') as HTMLElement;

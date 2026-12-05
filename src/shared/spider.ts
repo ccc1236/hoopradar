@@ -41,6 +41,8 @@ export interface SpiderData {
   position: string;
   perMode: PerModeKey;
   lastPlayed?: LastPlayed;
+  /** When L5/L10 come from saved data because a refresh failed: when that data was saved. */
+  staleSince?: number;
   windows: {
     season: WindowSlice | null;
     L10: WindowSlice | null;

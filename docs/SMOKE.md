@@ -209,6 +209,7 @@ Smoke-passes if all 7 steps succeed.
 3. Switch L5, L10, Per Game, Per 36: numbers update and shading and radar work. Every L5/L10 load shows "Loading game logs..." until it finishes; it stays brief unless a new download is needed.
 4. Open the radar card of a player out for more than two weeks. Under the name: `Last played <date> (<n> weeks ago)`, with his numbers still shown. A player who played recently has no such line.
 5. Offline test: load L5 once, wait for the data to age or clear only the network (DevTools, service worker, Offline), click Refresh. The filter bar reads `Couldn't update. Showing data from <date>` and the numbers stay.
+   Hover a player: the radar card's name plate shows the same `Couldn't update. Showing data from <date>` line.
 
 ## 14. Radar card verdict and glide
 

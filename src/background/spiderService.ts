@@ -21,6 +21,8 @@ export interface BuildSpiderDataArgs {
   mapping: ReadonlyMap<YahooPlayerId, NbaPlayerId>;
   fetchMergedForWindow: (window: WindowKey, perMode: PerModeKey) => Promise<readonly PlayerStatRow[]>;
   getLastPlayed?: (nbaId: NbaPlayerId) => Promise<LastPlayed | null>;
+  /** Read after the windows load: when they came from saved data, the time it was saved. */
+  getStaleSince?: () => number | null;
 }
 
 export async function buildSpiderData(args: BuildSpiderDataArgs): Promise<GetSpiderDataResponse> {
@@ -71,6 +73,8 @@ export async function buildSpiderData(args: BuildSpiderDataArgs): Promise<GetSpi
   // After the windows above, so a cold load has already saved it.
   const lastPlayed = await args.getLastPlayed?.(nbaId);
   if (lastPlayed) data.lastPlayed = lastPlayed;
+  const staleSince = args.getStaleSince?.() ?? null;
+  if (staleSince !== null) data.staleSince = staleSince;
   return { type: "getSpiderDataResponse", ok: true, data };
 }
 

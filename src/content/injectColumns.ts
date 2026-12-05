@@ -76,6 +76,21 @@ function buildHeaderIndex(table: HTMLTableElement): Map<string, number> {
   return map;
 }
 
+/** Every Yahoo label HoopRadar overrides. Leagues pick their own stats, so any one can be missing. */
+const KNOWN_HEADERS: readonly string[] = [
+  ...BASE_OVERRIDE_COLUMNS.flatMap((c) => (c.yahooHeader ? [c.yahooHeader] : [])),
+  ...COMPOUND_OVERRIDE_COLUMNS.map((c) => c.yahooHeader),
+  ...DERIVED_OVERRIDE_COLUMNS.map((c) => c.yahooHeader),
+];
+
+/** None of them matching means Yahoo has renamed its headers, so say so instead of skipping in silence. */
+function warnIfNoStatHeaders(headerIndex: ReadonlyMap<string, number>): void {
+  if (KNOWN_HEADERS.some((h) => headerIndex.has(h))) return;
+  console.warn(
+    `HoopRadar: no known stat header in this table (found: ${[...headerIndex.keys()].join(", ")}). Yahoo may have renamed its columns.`,
+  );
+}
+
 /**
  * Idempotent: removes prior HoopRadar columns and override marks before rendering.
  *
@@ -94,6 +109,7 @@ export function renderColumns(
   clearHoopradarCells(table);
 
   const headerIndex = buildHeaderIndex(table);
+  warnIfNoStatHeaders(headerIndex);
   const allHeadRows = table.querySelectorAll("thead tr");
 
   // Group-row header (only when there are >= 2 thead rows).

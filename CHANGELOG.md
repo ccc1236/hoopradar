@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.2.11 - 2026-12-05
+
+Small fixes to the radar card and the stats table.
+
+- When nba.com can't be reached and the card falls back to saved L5/L10 numbers, its name plate now says `Couldn't update. Showing data from Nov 3`, like the filter bar does.
+- A player with no stat in both windows reads "Not enough games yet" instead of `= 0/0`.
+- One "Loading..." line while a card loads, instead of two.
+- A card closed mid-glide stops where it is and fades, instead of jumping to its final shape first.
+- If Yahoo renames its stat headers so that none match, HoopRadar says so in the browser console instead of quietly skipping the columns.
+- If nba.com ever drops the player id column, the load fails with a clear error instead of every player showing "-".
+
 ## v0.2.10 - 2026-12-05
 
 Wording fix on the radar card.

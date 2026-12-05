@@ -179,12 +179,18 @@ async function handleGetSpiderData(
     const season = currentSeason();
     const mapping = await loadMapping(season);
     const map = new Map(mapping.map((m) => [m.yahooId, m.nbaId]));
+    let staleSince: number | null = null;
     return await buildSpiderData({
       yahooId: req.yahooId,
       perMode: req.perMode,
       mapping: map,
-      fetchMergedForWindow: async (window, perMode) => (await fetchWindow(window, perMode)).rows,
+      fetchMergedForWindow: async (window, perMode) => {
+        const r = await fetchWindow(window, perMode);
+        if (r.staleSince !== null) staleSince = r.staleSince;
+        return r.rows;
+      },
       getLastPlayed: (nbaId) => ownWindows.getLastPlayed(season, nbaId),
+      getStaleSince: () => staleSince,
     });
   } catch (e) {
     if (e instanceof RateLimitedError || e instanceof ThrottledError) {

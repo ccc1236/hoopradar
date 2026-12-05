@@ -102,6 +102,14 @@ describe("spider tooltip controller", () => {
     expect(absent.querySelector('[data-role="last-played"]')).toBeNull();
   });
 
+  it("says when the card shows saved data after a failed refresh", async () => {
+    const root = await openWith({ ...fullData, staleSince: new Date(2026, 10, 3).getTime() });
+    expect(root.querySelector('[data-role="stale"]')!.textContent).toBe("Couldn't update. Showing data from Nov 3");
+    controller.onPerModeChange();
+    const fresh = await openWith(fullData);
+    expect(fresh.querySelector('[data-role="stale"]')).toBeNull();
+  });
+
   it("does not mount a card on bare mouseover before 300ms", () => {
     mouseover();
     vi.advanceTimersByTime(200);

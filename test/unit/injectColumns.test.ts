@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, vi } from "vitest";
 import { renderColumns, clearHoopradarCells } from "../../src/content/injectColumns.js";
 import type { PlayerStatRow } from "../../src/shared/types.js";
 import type { ShadingPayload } from "../../src/shared/shading.js";
@@ -419,5 +419,26 @@ describe("renderColumns shading", () => {
     renderColumns(t, SAMPLE);
     expect(cell(t, "6014", "TS_PCT").style.backgroundColor).toBe("");
     expect(t.querySelector("[data-hoopradar-dot]")).toBeNull();
+  });
+});
+
+describe("renamed Yahoo headers", () => {
+  beforeEach(() => { document.body.innerHTML = ""; });
+
+  it("warns once in the console when no stat header matches", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const t = mkTable();
+    t.querySelectorAll("thead th").forEach((th, i) => { if (i > 0) th.textContent = `X${i}`; });
+    renderColumns(t, SAMPLE);
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(String(warn.mock.calls[0]![0])).toContain("HoopRadar");
+    warn.mockRestore();
+  });
+
+  it("stays quiet when a known stat header is there", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    renderColumns(mkTable(), SAMPLE);
+    expect(warn).not.toHaveBeenCalled();
+    warn.mockRestore();
   });
 });
