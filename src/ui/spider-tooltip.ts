@@ -2,6 +2,7 @@ import { renderSpiderChart, WINDOW_COLORS } from "./spider-chart.js";
 import { renderMovesTable } from "./moves-table.js";
 import { ensureRadarFonts, FONT_BODY, FONT_DISPLAY } from "./radar-fonts.js";
 import { pinnedPlacement, PORTRAIT_WIDTH, LANDSCAPE_WIDTH } from "./radarPlacement.js";
+import { dropInRows, fadeOutAndRemove, glideToPinned } from "./radar-glide.js";
 import { SPIDER_AXES, formatAxisValue } from "../shared/spiderAxes.js";
 import { lastPlayedText } from "../shared/lastPlayed.js";
 import { computeVerdict } from "../shared/verdict.js";
@@ -138,8 +139,10 @@ export function createSpiderTooltipController(deps: SpiderTooltipDeps): SpiderTo
 
   function dismiss(): void {
     if (openCard) {
-      openCard.host.remove();
+      // Clear first so a new card can mount while this one fades out.
+      const old = openCard.host;
       openCard = null;
+      void fadeOutAndRemove(old);
     }
     activeAxisKey = null;
     currentData = null;
@@ -288,6 +291,7 @@ export function createSpiderTooltipController(deps: SpiderTooltipDeps): SpiderTo
     }
     renderTable();
     renderStrip();
+    if (openCard.pinned) dropInRows(root, 0);
   }
 
   function renderVerdict(data: SpiderData): void {
@@ -447,7 +451,7 @@ export function createSpiderTooltipController(deps: SpiderTooltipDeps): SpiderTo
     e.stopPropagation();
     if (hoverTimer !== null) { clearTimeout(hoverTimer); hoverTimer = null; }
     if (openCard && !openCard.pinned && openCard.yahooId === a.getAttribute("data-ys-playerid")) {
-      applyPinned();
+      void glideToPinned(openCard.host.shadowRoot!, applyPinned);
       return;
     }
     mount(a, true);

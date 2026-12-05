@@ -430,4 +430,14 @@ describe("spider tooltip controller", () => {
     expect(slab.classList.contains("portrait")).toBe(true);
     expect(slab.classList.contains("landscape")).toBe(false);
   });
+
+  it("pinning a second player mid-glide leaves exactly one card", async () => {
+    const second = makeRow("7777");
+    row.table.querySelector("td")!.appendChild(second.anchor);
+    await openWith(trendingUpData);
+    click();
+    second.anchor.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+    await vi.waitFor(() => expect(document.querySelectorAll(".hoopradar-spider-host").length).toBe(1));
+    expect(send).toHaveBeenLastCalledWith(expect.objectContaining({ yahooId: "7777" }));
+  });
 });

@@ -1,0 +1,32 @@
+import { describe, expect, it, vi } from "vitest";
+import { motionAllowed, glideToPinned, fadeOutAndRemove } from "../../src/ui/radar-glide.js";
+
+describe("radar glide", () => {
+  it("motion is off when the user asks for reduced motion", () => {
+    vi.stubGlobal("matchMedia", (q: string) => ({ matches: q.includes("reduce") }));
+    Element.prototype.animate = vi.fn() as never;
+    expect(motionAllowed()).toBe(false);
+    vi.unstubAllGlobals();
+    delete (Element.prototype as { animate?: unknown }).animate; // jsdom has none; keep later tests motion-free
+  });
+
+  it("motion is off without the Web Animations API (jsdom)", () => {
+    expect(motionAllowed()).toBe(false);
+  });
+
+  it("without motion, glideToPinned just applies the pinned layout", async () => {
+    const host = document.createElement("div");
+    const root = host.attachShadow({ mode: "open" });
+    root.innerHTML = '<div class="slab"></div>';
+    const apply = vi.fn();
+    await glideToPinned(root, apply);
+    expect(apply).toHaveBeenCalledOnce();
+  });
+
+  it("without motion, fadeOutAndRemove removes the host at once", async () => {
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    await fadeOutAndRemove(host);
+    expect(host.isConnected).toBe(false);
+  });
+});
