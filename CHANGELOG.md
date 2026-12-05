@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.2.8 - 2026-12-05
+
+A redesigned radar card that tells you whether to act.
+
+- The card has a new look: a light green-grey case with a dark name plate, in the Barlow fonts (now bundled with the extension).
+- A verdict sits on top of every card: **Trending up** (green), **Cooling off** (red) or **Steady** (grey), with a count such as `▲ 6/9`. It compares each stat's league percentile in his last 5 games with his season; a change of 5 points or more counts as up or down. A player whose last game is old shows **Back from absence** instead, with the date of the games behind his L5.
+- Stats that moved 8 or more percentile points get a green ▲ or red ▼ on the radar.
+- New window colours that are easier to tell apart: Season grey and dashed, L10 amber, L5 blue with dots.
+- Hovering shows a compact card. Clicking the name pins it and the card glides wider to list his six biggest moves, each with Season, L10 and L5 values and a bar showing the change. With reduce motion turned on, it switches instantly.
+- The axis detail (rank, league average, percentile) now opens at the bottom right of the pinned card.
+- Missing values show a plain hyphen.
+
 ## v0.2.7 - 2026-11-07
 
 Small wording fix.

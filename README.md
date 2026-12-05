@@ -34,7 +34,7 @@ A free Chrome extension that puts advanced stats on Yahoo Fantasy Basketball's *
 - **Advanced columns, colour shaded.** eFG%, TS% and USG% appear under an "Advanced" header. eFG% and TS% are shaded from red (poor) through yellow (league average) to green (elite); USG% uses a blue scale, because high usage is a role, not good or bad. Small samples get a dot on the USG% cell.
 - **Last 5 / Last 10 games.** Each player's own last 5 or 10 games, however long ago those were, unlike Yahoo's day-based filter. If his last game is more than two weeks old, or his team has played 8+ games since, the radar card says when he last played.
 - **Per Game and Per 36.** Counting stats (PTS, REB, AST, ST, BLK, 3PTM, TO) rescale; ratios like FG% and TS% stay the same, as they should.
-- **Radar card.** Hover a player to compare their Season, L10 and L5 percentiles across nine stats; click to pin it, then click an axis for the stat's rank and league average.
+- **Radar card.** Hover a player to compare their Season, L10 and L5 percentiles across nine stats, with a verdict on top: Trending up, Cooling off or Steady. Click to pin it and the card widens to list his biggest moves; click an axis for the stat's rank and league average.
 
 A small filter bar above the table holds Window, Per Mode, Refresh and a status line. HoopRadar replaces the stat values Yahoo displays with nba.com numbers for your chosen window and mode, then re-applies your sort; the page's structure, sorting and pagination are otherwise untouched.
 
