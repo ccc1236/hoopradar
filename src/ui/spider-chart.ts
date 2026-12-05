@@ -1,18 +1,33 @@
 import { SPIDER_AXES, formatAxisValue } from "../shared/spiderAxes.js";
 import type { SpiderData, WindowSlice, SpiderStatKey } from "../shared/spider.js";
+import { ARROW_THRESHOLD, axisDelta } from "../shared/verdict.js";
+import { FONT_BODY } from "./radar-fonts.js";
 
 const NS = "http://www.w3.org/2000/svg";
 
-const WIDTH = 332;
-const HEIGHT = 370;
-const CX = 166;
-const CY = 186;
-const R = 100;
+const WIDTH = 324;
+const HEIGHT = 320;
+const CX = 162;
+const CY = 162;
+const R = 82;
 
-const COLORS = {
-  season: { stroke: "#9CA3AF", fillOpacity: 0.18, strokeOpacity: 0.55 },
-  L10:    { stroke: "#0ABAB5", fillOpacity: 0.22, strokeOpacity: 0.70 },
-  L5:     { stroke: "#F59E0B", fillOpacity: 0.30, strokeOpacity: 0.90 },
+const GRID = "#d2d9ce";
+const INK = "#2c3631";
+const ACTIVE = "#3b6ea8";
+const UP = "#2f7d46";
+const DOWN = "#b8473d";
+
+/** Window colours (owner's pick B in the 2026-12-05 radar card design). */
+export const WINDOW_COLORS = {
+  season: { line: "#9aa69f", fill: "rgba(150,165,155,.14)", text: "#7d8982" },
+  L10:    { line: "#e0a030", fill: "rgba(224,160,48,.16)",  text: "#9a6408" },
+  L5:     { line: "#2f63a3", fill: "rgba(47,99,163,.26)",   text: "#1f4f8a" },
+} as const;
+
+const LINE_STYLE = {
+  season: { width: "1.5", dash: "4 3" },
+  L10:    { width: "1.6", dash: null },
+  L5:     { width: "2.4", dash: null },
 } as const;
 
 type WindowSlot = keyof SpiderData["windows"];
@@ -25,15 +40,20 @@ function point(i: number, r: number): [number, number] {
   const a = angle(i);
   return [CX + r * Math.cos(a), CY + r * Math.sin(a)];
 }
+function pctOf(slice: WindowSlice, key: SpiderStatKey): number {
+  const pct = slice.percentiles[key];
+  return typeof pct === "number" && Number.isFinite(pct) ? pct : 0;
+}
 
 export function renderSpiderChart(data: SpiderData | null, activeAxisKey?: SpiderStatKey | null): SVGSVGElement {
   const svg = document.createElementNS(NS, "svg");
   svg.setAttribute("width", String(WIDTH));
   svg.setAttribute("height", String(HEIGHT));
   svg.setAttribute("viewBox", `0 0 ${WIDTH} ${HEIGHT}`);
+  svg.setAttribute("font-family", FONT_BODY);
 
-  // Gridlines
-  for (const ring of [20, 40, 60, 80, 100]) {
+  // Gridlines at 25 / 50 / 75 / 100, the 50 ring dashed.
+  for (const ring of [25, 50, 75, 100]) {
     const pts: string[] = [];
     for (let i = 0; i < SPIDER_AXES.length; i++) {
       const [x, y] = point(i, R * ring / 100);
@@ -42,8 +62,9 @@ export function renderSpiderChart(data: SpiderData | null, activeAxisKey?: Spide
     const poly = document.createElementNS(NS, "polygon");
     poly.setAttribute("points", pts.join(" "));
     poly.setAttribute("fill", "none");
-    poly.setAttribute("stroke", ring === 100 ? "rgba(255,255,255,.18)" : "rgba(255,255,255,.08)");
-    poly.setAttribute("stroke-width", "1");
+    poly.setAttribute("stroke", GRID);
+    poly.setAttribute("stroke-width", ring === 100 ? "1.3" : "1");
+    if (ring === 50) poly.setAttribute("stroke-dasharray", "3 3");
     poly.setAttribute("data-role", "gridline");
     svg.appendChild(poly);
   }
@@ -57,7 +78,7 @@ export function renderSpiderChart(data: SpiderData | null, activeAxisKey?: Spide
     line.setAttribute("x2", x.toFixed(1));
     line.setAttribute("y2", y.toFixed(1));
     const isActive = data !== null && SPIDER_AXES[i]!.key === activeAxisKey;
-    line.setAttribute("stroke", isActive ? "rgba(255,255,255,.5)" : "rgba(255,255,255,.08)");
+    line.setAttribute("stroke", isActive ? ACTIVE : GRID);
     line.setAttribute("stroke-width", isActive ? "1.5" : "1");
     line.setAttribute("data-role", "spoke");
     if (isActive) line.setAttribute("data-active", "1");
@@ -69,7 +90,7 @@ export function renderSpiderChart(data: SpiderData | null, activeAxisKey?: Spide
     t.setAttribute("x", String(CX));
     t.setAttribute("y", String(CY));
     t.setAttribute("text-anchor", "middle");
-    t.setAttribute("fill", "#9CA3AF");
+    t.setAttribute("fill", "#66716b");
     t.setAttribute("font-size", "12");
     t.setAttribute("data-role", "loading");
     t.textContent = "loading...";
@@ -96,28 +117,41 @@ export function renderSpiderChart(data: SpiderData | null, activeAxisKey?: Spide
     if (!slice) continue;
     const pts: string[] = [];
     for (let i = 0; i < SPIDER_AXES.length; i++) {
-      const key = SPIDER_AXES[i]!.key;
-      const pct = slice.percentiles[key];
-      const r = R * ((typeof pct === "number" && Number.isFinite(pct)) ? pct : 0) / 100;
-      const [x, y] = point(i, r);
+      const [x, y] = point(i, R * pctOf(slice, SPIDER_AXES[i]!.key) / 100);
       pts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
     }
     const poly = document.createElementNS(NS, "polygon");
     poly.setAttribute("points", pts.join(" "));
-    const c = COLORS[slot];
-    poly.setAttribute("fill", c.stroke);
-    poly.setAttribute("fill-opacity", String(c.fillOpacity));
-    poly.setAttribute("stroke", c.stroke);
-    poly.setAttribute("stroke-opacity", String(c.strokeOpacity));
-    poly.setAttribute("stroke-width", "1.5");
+    const c = WINDOW_COLORS[slot];
+    const st = LINE_STYLE[slot];
+    poly.setAttribute("fill", c.fill);
+    poly.setAttribute("stroke", c.line);
+    poly.setAttribute("stroke-width", st.width);
+    if (st.dash) poly.setAttribute("stroke-dasharray", st.dash);
     poly.setAttribute("stroke-linejoin", "round");
     poly.setAttribute("data-role", "window");
     poly.setAttribute("data-window", slot);
     svg.appendChild(poly);
   }
 
-  // Axis labels (key + 3 raw values stacked below)
+  // L5 dots
+  const l5 = data.windows.L5;
+  if (l5) {
+    for (let i = 0; i < SPIDER_AXES.length; i++) {
+      const [x, y] = point(i, R * pctOf(l5, SPIDER_AXES[i]!.key) / 100);
+      const dot = document.createElementNS(NS, "circle");
+      dot.setAttribute("cx", x.toFixed(1));
+      dot.setAttribute("cy", y.toFixed(1));
+      dot.setAttribute("r", "2.8");
+      dot.setAttribute("fill", WINDOW_COLORS.L5.line);
+      dot.setAttribute("data-role", "l5-dot");
+      svg.appendChild(dot);
+    }
+  }
+
+  // Axis labels (key + move arrow, then 3 raw values stacked below)
   for (let i = 0; i < SPIDER_AXES.length; i++) {
+    const axis = SPIDER_AXES[i]!;
     const a = angle(i);
     const sinA = Math.sin(a);
     const verticalBoost = sinA < 0 ? Math.abs(sinA) * 30 : 0;
@@ -133,36 +167,40 @@ export function renderSpiderChart(data: SpiderData | null, activeAxisKey?: Spide
     key.setAttribute("x", labelX.toFixed(1));
     key.setAttribute("y", labelY.toFixed(1));
     key.setAttribute("text-anchor", anchor);
-    key.setAttribute("fill", "#E5E7EB");
-    key.setAttribute("font-size", "11");
-    key.setAttribute("font-weight", "600");
+    key.setAttribute("fill", INK);
+    key.setAttribute("font-size", "11.5");
+    key.setAttribute("font-weight", "700");
     key.setAttribute("data-role", "axis-key");
-    key.textContent = SPIDER_AXES[i]!.label;
-    if (SPIDER_AXES[i]!.key === activeAxisKey) {
-      key.setAttribute("fill", "#FFFFFF");
-      key.setAttribute("font-weight", "700");
+    key.appendChild(document.createTextNode(axis.label));
+    if (axis.key === activeAxisKey) {
+      key.setAttribute("fill", ACTIVE);
       key.setAttribute("data-active", "1");
+    }
+    const d = axisDelta(data, axis.key);
+    if (d !== null && Math.abs(d) >= ARROW_THRESHOLD) {
+      const arrow = document.createElementNS(NS, "tspan");
+      arrow.setAttribute("data-role", "axis-arrow");
+      arrow.setAttribute("data-dir", d > 0 ? "up" : "down");
+      arrow.setAttribute("fill", d > 0 ? UP : DOWN);
+      arrow.setAttribute("font-size", "10");
+      arrow.textContent = d > 0 ? " ▲" : " ▼";
+      key.appendChild(arrow);
     }
     svg.appendChild(key);
 
-    const valueRows: Array<{ slot: WindowSlot; bold: boolean }> = [
-      { slot: "season", bold: false },
-      { slot: "L10", bold: false },
-      { slot: "L5", bold: true },
-    ];
-    valueRows.forEach((vr, idx) => {
-      const slice: WindowSlice | null = data.windows[vr.slot];
-      const raw = slice?.values[SPIDER_AXES[i]!.key as SpiderStatKey];
+    SLOTS.forEach((slot, idx) => {
+      const slice: WindowSlice | null = data.windows[slot];
+      const raw = slice?.values[axis.key];
       const t = document.createElementNS(NS, "text");
       t.setAttribute("x", labelX.toFixed(1));
       t.setAttribute("y", (labelY + 12 + idx * 11).toFixed(1));
       t.setAttribute("text-anchor", anchor);
-      t.setAttribute("fill", COLORS[vr.slot].stroke);
-      t.setAttribute("font-size", "10");
-      t.setAttribute("font-weight", vr.bold ? "600" : "400");
+      t.setAttribute("fill", WINDOW_COLORS[slot].text);
+      t.setAttribute("font-size", "10.5");
+      t.setAttribute("font-weight", slot === "L5" ? "700" : "400");
       t.setAttribute("data-role", "axis-value");
-      t.setAttribute("data-window", vr.slot);
-      t.textContent = formatAxisValue(SPIDER_AXES[i]!.key as SpiderStatKey, raw ?? null);
+      t.setAttribute("data-window", slot);
+      t.textContent = formatAxisValue(axis.key, raw ?? null);
       svg.appendChild(t);
     });
   }
