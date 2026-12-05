@@ -26,6 +26,12 @@
     "https://stats.nba.com/*",
     "https://basketball.fantasysports.yahoo.com/*"
   ],
+  "web_accessible_resources": [
+    {
+      "resources": ["public/fonts/*.woff2"],
+      "matches": ["https://basketball.fantasysports.yahoo.com/*"]
+    }
+  ],
   "declarative_net_request": {
     "rule_resources": [
       { "id": "nba-headers", "enabled": true, "path": "rules/nba-headers.json" }
