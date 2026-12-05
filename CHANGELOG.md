@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.2.12 - 2026-12-05
+
+Radar card name plate fixes.
+
+- The name plate is left-aligned again. It was picking up Yahoo's centred page text.
+- The plate shows the player's positions from Yahoo (for example `SAC · SF,PF · PER GAME`). It used to leave the slot empty, because nba.com's stat tables carry no position.
+
 ## v0.2.11 - 2026-12-05
 
 Small fixes to the radar card and the stats table.
