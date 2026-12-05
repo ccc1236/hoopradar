@@ -85,11 +85,11 @@ Computed per card from `windows.season.percentiles` and `windows.L5.percentiles`
 | Trending up | `▲ 6/9` (ups) | TRENDING UP | `Last 5 up on 6 of 9 stats, down on 3` | `#dcefe0` | `#2f7d46` | `#1f5a33` |
 | Cooling off | `▼ 7/9` (downs) | COOLING OFF | `Last 5 down on 7 of 9 stats, up on 0` | `#f6dedb` | `#b8473d` | `#8a2f27` |
 | Steady | `= 9/9` (about the same) | STEADY | `Last 5 about the same as his season on 9 of 9`, or when mixed `Mixed: up on 4, down on 2, 3 about the same` | `#e6e9e4` | `#66716b` | `#3f4a45` |
-| Back from absence | none | BACK FROM ABSENCE | `Last 5 are from before Oct 12` | `#e6e9e4` | none | `#3f4a45` |
+| Still out | none | OUT SINCE OCT 12 | `His last 5 are from before then` | `#e6e9e4` | none | `#3f4a45` |
 
 The grade box also carries a small `L5` label under the count. The Steady sub line uses the plain "about the same on N of 9" form only when there are no ups and no downs; otherwise it uses the Mixed form (builder's-check call, so the sub line never hides a mixed sample).
 
-**Back from absence (owner decision, 2026-12-05).** When `SpiderData.lastPlayed.old` is true (the existing rule behind the "Last played" line: last game more than 14 days ago, or his team has played 8 or more games since), there is no verdict. The banner is grey and reads `BACK FROM ABSENCE` with `Last 5 are from before <date of last game>` (same date format as the last-played line). The radar, arrows and moves table stay as they are. This check comes before the verdict rule.
+**Still out (owner decisions, 2026-12-05).** When `SpiderData.lastPlayed.old` is true (the existing rule behind the "Last played" line: last game more than 14 days ago, or his team has played 8 or more games since), he is still out, so there is no verdict. The banner is grey and reads `OUT SINCE <date of last game>` (same date format as the last-played line, for example `OUT SINCE OCT 12`) with `His last 5 are from before then`. The radar, arrows and moves table stay as they are. This check comes before the verdict rule. (First shipped in v0.2.8 as "Back from absence"; renamed in v0.2.10 because the player has not come back.)
 
 **No minimum-games rule** (owner decision): a player with few games naturally lands on Steady because his L5 is most of his season, and adding one would need games played in `SpiderData`, which this redesign does not add. An axis missing a percentile in either window is left out, and the counts are over the axes that remain (for example `▲ 5/8`).
 

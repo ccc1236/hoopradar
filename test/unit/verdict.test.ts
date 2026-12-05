@@ -42,9 +42,9 @@ describe("computeVerdict", () => {
     const l5: (number | undefined)[] = [...UP_5]; l5[8] = undefined;
     expect(computeVerdict(data(UP_S, l5)).grade).toBe("▲ 6/8");
   });
-  it("back from absence beats every other rule", () => {
+  it("a player who is still out beats every other rule", () => {
     const v = computeVerdict(data(UP_S, UP_5, { lastPlayed: { date: "2026-10-12T00:00:00", daysAgo: 21, teamGamesSince: 9, old: true } }));
-    expect(v).toEqual({ kind: "absent", grade: null, headline: "Back from absence", sub: "Last 5 are from before Oct 12" });
+    expect(v).toEqual({ kind: "absent", grade: null, headline: "Out since Oct 12", sub: "His last 5 are from before then" });
   });
   it("not enough games when Season or L5 is missing", () => {
     expect(computeVerdict(data(UP_S, null))).toEqual({ kind: "none", grade: null, headline: "Not enough games yet", sub: "" });

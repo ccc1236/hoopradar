@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.2.10 - 2026-12-05
+
+Wording fix on the radar card.
+
+- A player whose last game is old (more than two weeks ago, or 8+ team games missed) is still out, so his banner now reads `OUT SINCE OCT 12` with `His last 5 are from before then`. It used to say "Back from absence", which described the opposite.
+
 ## v0.2.9 - 2026-12-05
 
 Housekeeping after the radar card redesign.

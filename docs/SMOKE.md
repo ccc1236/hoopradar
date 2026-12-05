@@ -213,7 +213,7 @@ Smoke-passes if all 7 steps succeed.
 ## 14. Radar card verdict and glide
 
 1. A player trending up shows a green banner `▲ n/9 TRENDING UP`; one cooling off a red `▼ n/9 COOLING OFF`; a flat one a grey `= n/9 STEADY` (mixed ones read `Mixed: up on ...`).
-2. A player out for more than two weeks shows a grey `BACK FROM ABSENCE` banner, `Last 5 are from before <date>`, and the last-played line in the name plate.
+2. A player out for more than two weeks shows a grey `OUT SINCE <date>` banner, `His last 5 are from before then`, and the last-played line in the name plate.
 3. Pin near the right edge of the window: the card grows to the left. Narrow the window under about 700px and pin: it stays portrait with the table under the radar.
 4. The glide: hover, then click the name. The case springs wider, the banner slides right, a sheen passes, the grade pops, the rows drop in and the numbers count up. X, ESC and clicking outside fade the card out.
 5. Turn on reduced motion in the OS: pinning and closing switch instantly.

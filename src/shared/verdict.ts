@@ -58,10 +58,10 @@ export function axisDelta(data: SpiderData, key: SpiderStatKey): number | null {
   return a === null || b === null ? null : round1(b - a);
 }
 
-/** Trending up, cooling off, steady, back from absence, or not enough games (see the 2026-12-05 radar card design). */
+/** Trending up, cooling off, steady, out since (still out), or not enough games (see the 2026-12-05 radar card design). */
 export function computeVerdict(data: SpiderData): Verdict {
   if (data.lastPlayed?.old) {
-    return { kind: "absent", grade: null, headline: "Back from absence", sub: `Last 5 are from before ${lastPlayedDate(data.lastPlayed)}` };
+    return { kind: "absent", grade: null, headline: `Out since ${lastPlayedDate(data.lastPlayed)}`, sub: "His last 5 are from before then" };
   }
   const { season, L5 } = data.windows;
   if (!season || !L5) return { kind: "none", grade: null, headline: "Not enough games yet", sub: "" };

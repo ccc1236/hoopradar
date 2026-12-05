@@ -402,10 +402,10 @@ describe("spider tooltip controller", () => {
     });
   });
 
-  it("shows back from absence instead of a verdict", async () => {
+  it("shows out since instead of a verdict for a player who is still out", async () => {
     const root = await openWith({ ...trendingUpData, lastPlayed: { date: "2026-10-12T00:00:00", daysAgo: 21, teamGamesSince: 9, old: true } });
     await vi.waitFor(() => expect(root.querySelector('[data-role="verdict"]')!.getAttribute("data-kind")).toBe("absent"));
-    expect(root.querySelector('[data-role="verdict"]')!.textContent).toContain("Last 5 are from before Oct 12");
+    expect(root.querySelector('[data-role="verdict"]')!.textContent).toContain("Out since Oct 12");
   });
 
   it("keeps the card pinned with the table and open strip after a per-mode change", async () => {
