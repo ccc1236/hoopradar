@@ -88,4 +88,8 @@ describe("axisDelta", () => {
     expect(v.kind).toBe("up");
     expect(movesFor(data([33.1,50,50,50,50,50,50,50,50], [45.3,50,50,50,50,50,50,50,50]))!.moves[0]!.delta).toBe(12.2);
   });
+  it("not enough games when no stat has both percentiles", () => {
+    const none = [undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined];
+    expect(computeVerdict(data(UP_S, none)).kind).toBe("none");
+  });
 });

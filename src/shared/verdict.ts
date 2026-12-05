@@ -68,6 +68,7 @@ export function computeVerdict(data: SpiderData): Verdict {
 
   const ds = deltas(season, L5);
   const total = ds.length;
+  if (total === 0) return { kind: "none", grade: null, headline: "Not enough games yet", sub: "" };
   const ups = ds.filter((m) => m.delta >= MOVE_THRESHOLD).length;
   const downs = ds.filter((m) => m.delta <= -MOVE_THRESHOLD).length;
   const same = total - ups - downs;

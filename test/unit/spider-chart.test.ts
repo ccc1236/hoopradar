@@ -45,10 +45,12 @@ describe("renderSpiderChart", () => {
     expect(svg.querySelector('polygon[data-window="L5"]')).toBeNull();
   });
 
-  it("renders a loading skeleton (no polygons, no value labels) when data is null", () => {
+  it("renders an empty grid (no polygons, no loading text) when data is null", () => {
+    // The card's verdict banner carries the single "Loading..." line.
     const svg = renderSpiderChart(null);
     expect(svg.querySelectorAll("polygon[data-role='window']").length).toBe(0);
-    expect(svg.querySelector("text[data-role='loading']")).not.toBeNull();
+    expect(svg.querySelectorAll("polygon[data-role='gridline']").length).toBe(4);
+    expect(svg.querySelector("text")).toBeNull();
   });
 
   it("renders 9 invisible axis hit-areas keyed by stat", () => {

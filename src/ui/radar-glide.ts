@@ -116,7 +116,7 @@ export async function fadeOutAndRemove(host: HTMLElement): Promise<void> {
   if (!motionAllowed()) { host.remove(); return; }
   // Let the pointer reach the table (and the next player) while this fades.
   host.style.pointerEvents = "none";
-  host.shadowRoot?.querySelector(".slab")?.getAnimations({ subtree: true }).forEach((a) => a.cancel());
+  host.shadowRoot?.querySelector(".slab")?.getAnimations({ subtree: true }).forEach((a) => a.pause()); // freeze in place, do not jump to the end shape
   const fade = host.animate([{ opacity: 1 }, { opacity: 0 }], { duration: FADE_MS, easing: "ease-out", fill: "forwards" });
   await fade.finished.catch(() => undefined);
   host.remove();

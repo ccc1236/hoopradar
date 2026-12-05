@@ -85,18 +85,8 @@ export function renderSpiderChart(data: SpiderData | null, activeAxisKey?: Spide
     svg.appendChild(line);
   }
 
-  if (data === null) {
-    const t = document.createElementNS(NS, "text");
-    t.setAttribute("x", String(CX));
-    t.setAttribute("y", String(CY));
-    t.setAttribute("text-anchor", "middle");
-    t.setAttribute("fill", "#66716b");
-    t.setAttribute("font-size", "12");
-    t.setAttribute("data-role", "loading");
-    t.textContent = "loading...";
-    svg.appendChild(t);
-    return svg;
-  }
+  // Loading: grid only; the card's verdict banner shows the one "Loading..." line.
+  if (data === null) return svg;
 
   // Axis hit-areas (data path only): transparent click targets over each spoke.
   for (let i = 0; i < SPIDER_AXES.length; i++) {

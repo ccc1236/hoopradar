@@ -79,16 +79,14 @@ interface RawResponse {
   resultSets: RawResultSet[];
 }
 
-const HEADER_INDEX_FALLBACK = -1;
-
 function parse(raw: RawResponse): PlayerStatRow[] {
   const rs = raw.resultSets?.[0];
   if (!rs) return [];
-  const idx = (h: string): number => {
-    const i = rs.headers.indexOf(h);
-    return i === -1 ? HEADER_INDEX_FALLBACK : i;
-  };
+  const idx = (h: string): number => rs.headers.indexOf(h);
   const iId = idx("PLAYER_ID");
+  // Without player ids every row would map to nobody and the overlay would go
+  // quietly blank; fail loudly so the filter bar reports the failure instead.
+  if (iId === -1) throw new UpstreamUnavailableError(200);
   const iName = idx("PLAYER_NAME");
   const iTeam = idx("TEAM_ABBREVIATION");
 

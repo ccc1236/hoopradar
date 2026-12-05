@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fetchLeagueDashPlayerStats } from "../../src/background/nbaClient.js";
+import { fetchLeagueDashPlayerStats, UpstreamUnavailableError } from "../../src/background/nbaClient.js";
 
 const SAMPLE = {
   resultSets: [
@@ -95,5 +95,11 @@ describe("fetchLeagueDashPlayerStats", () => {
       ),
     ).rejects.toBeInstanceOf(RateLimitedError);
     expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+  it("fails loudly when nba.com drops the PLAYER_ID column", async () => {
+    const renamed = { resultSets: [{ headers: ["PERSON_ID", "PLAYER_NAME", "TEAM_ABBREVIATION", "PTS"], rowSet: [[203999, "Nikola Jokic", "DEN", 26.4]] }] };
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify(renamed), { status: 200 })));
+    await expect(fetchLeagueDashPlayerStats({ season: "2025-26", measureType: "Base", perMode: "PerGame", lastNGames: 0 }))
+      .rejects.toBeInstanceOf(UpstreamUnavailableError);
   });
 });
