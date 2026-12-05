@@ -165,10 +165,10 @@ Repeat for ascending sort: click PTS twice to flip Yahoo to ascending. After rel
 
 On any My Team or Players page, with the filter bar mounted:
 
-1. Hover any player name for ~400 ms. A spider tooltip card appears below the anchor.
-2. The card shows three polygons (Season gray, L10 teal, L5 gold) with 9 axes (3PM at top, clockwise through PTS, REB, AST, STL, BLK, TO down-arrow, TS%, USG%) and raw values stacked next to each label.
+1. Hover any player name for ~400 ms. A radar card appears below the anchor: the Sage slab (grey-green case, dark name plate, court-blue border), a verdict banner, the radar, and the hint "Click the name to pin and see the biggest moves".
+2. The card shows three polygons (Season grey dashed, L10 amber, L5 blue with dots) with 9 axes (3PM at top, clockwise through PTS, REB, AST, STL, BLK, TO down-arrow, TS%, USG%) and Season, L10 and L5 values stacked under each label.
 3. Move the cursor away from both the anchor and the card. Card disappears.
-4. Click the player name. Card pins, X close button appears at top-right. Yahoo's player-page navigation does not fire.
+4. Click the player name. The card widens into the landscape pinned card (verdict, biggest moves table and footnote on the right), and the X appears on the name plate. Yahoo's player-page navigation does not fire.
 5. Press ESC. Card disappears.
 6. Click a different player name. Previous pin closes; new pin opens.
 7. Click the X. Card disappears.
@@ -184,8 +184,8 @@ Smoke-passes if all 11 steps succeed.
 On any My Team or Players page, with a spider card pinned (click the player name):
 
 1. Pin a player's spider card (click the player name).
-2. Click each axis in turn. Confirm the bottom strip shows Rank (Nth of N), League avg, Player, Percentile, and that the clicked axis highlights.
-3. Click the active axis again. Confirm the strip collapses to the "Click an axis" placeholder.
+2. Click each axis in turn. Confirm the strip at the bottom right (in place of the footnote) shows Rank (Nth of N), League avg, Player, Percentile, and that the clicked axis highlights.
+3. Click the active axis again. Confirm the strip closes and the footnote returns.
 4. With the strip open, change the filter bar Window (Season / L5 / L10). Confirm the strip's numbers and the window label update with no page reload and no visible refetch flicker.
 5. Change the filter bar Per-mode (Per Game / Per 36). Confirm counting-stat rows (PTS, REB, etc.) rescale while ratio rows (TS%, USG%) hold steady, and the strip stays open.
 6. Find a player with no games this season (L5 now reaches back past injuries, so a returning player no longer qualifies). Select L5, click an axis, confirm the strip shows "STAT - no L5 data".
@@ -209,6 +209,15 @@ Smoke-passes if all 7 steps succeed.
 3. Switch L5, L10, Per Game, Per 36: numbers update and shading and radar work. Every L5/L10 load shows "Loading game logs..." until it finishes; it stays brief unless a new download is needed.
 4. Open the radar card of a player out for more than two weeks. Under the name: `Last played <date> (<n> weeks ago)`, with his numbers still shown. A player who played recently has no such line.
 5. Offline test: load L5 once, wait for the data to age or clear only the network (DevTools, service worker, Offline), click Refresh. The filter bar reads `Couldn't update. Showing data from <date>` and the numbers stay.
+
+## 14. Radar card verdict and glide
+
+1. A player trending up shows a green banner `▲ n/9 TRENDING UP`; one cooling off a red `▼ n/9 COOLING OFF`; a flat one a grey `= n/9 STEADY` (mixed ones read `Mixed: up on ...`).
+2. A player out for more than two weeks shows a grey `BACK FROM ABSENCE` banner, `Last 5 are from before <date>`, and the last-played line in the name plate.
+3. Pin near the right edge of the window: the card grows to the left. Narrow the window under about 700px and pin: it stays portrait with the table under the radar.
+4. The glide: hover, then click the name. The case springs wider, the banner slides right, a sheen passes, the grade pops, the rows drop in and the numbers count up. X, ESC and clicking outside fade the card out.
+5. Turn on reduced motion in the OS: pinning and closing switch instantly.
+6. In DevTools, the name and headline use `HoopRadar Barlow Condensed` (Elements, Computed, Rendered Fonts), not a fallback.
 
 ## Known limitations (current build)
 
