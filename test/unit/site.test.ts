@@ -56,7 +56,7 @@ describe("landing page", () => {
     expect(text).toContain("You see who's");
     expect(doc.querySelector("h1 span")?.textContent).toBe("under the radar");
     expect(text).toContain(
-      "A free Chrome extension that puts eFG%, TS%, USG% and Last 5 / Last 10 form on your Yahoo Fantasy Basketball pages.",
+      "A free Chromium extension that puts eFG%, TS%, USG% and Last 5 / Last 10 form on your Yahoo Fantasy Basketball pages.",
     );
     expect(text).toMatch(/desktop/i);
     expect(doc.querySelector("footer")?.textContent).toContain("Not affiliated with Yahoo or the NBA.");
