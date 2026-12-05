@@ -140,9 +140,11 @@ export function createSpiderTooltipController(deps: SpiderTooltipDeps): SpiderTo
   function dismiss(): void {
     if (openCard) {
       // Clear first so a new card can mount while this one fades out.
-      const old = openCard.host;
+      const { host: old, pinned } = openCard;
       openCard = null;
-      void fadeOutAndRemove(old);
+      // Only a pinned card fades; hover previews go at once so scanning stays quick.
+      if (pinned) void fadeOutAndRemove(old);
+      else old.remove();
     }
     activeAxisKey = null;
     currentData = null;
@@ -332,9 +334,15 @@ export function createSpiderTooltipController(deps: SpiderTooltipDeps): SpiderTo
     if (!wrap || !currentData) return;
     const t = renderMovesTable(currentData);
     wrap.replaceChildren(...(t ? [t] : []));
-    // Nothing to compare: the pinned card stays portrait (spec).
+    const foot = q('[data-role="foot"]');
+    if (foot) foot.hidden = false;
+    if (!t) fallBackToPortrait();
+  }
+
+  /** Nothing to compare: the pinned card stays portrait (spec). */
+  function fallBackToPortrait(): void {
     const slab = q(".slab");
-    if (!t && openCard && slab?.classList.contains("landscape")) {
+    if (openCard && slab?.classList.contains("landscape")) {
       slab.classList.replace("landscape", "portrait");
       openCard.host.style.left = `${openCard.portraitLeft}px`;
     }
@@ -350,6 +358,13 @@ export function createSpiderTooltipController(deps: SpiderTooltipDeps): SpiderTo
     body.replaceChildren(msg);
     const verdict = root.querySelector('[data-role="verdict"]') as HTMLElement | null;
     if (verdict) verdict.hidden = true;
+    // No stats: no pin hint, no table or footnote, and a pinned card stays portrait.
+    currentData = null;
+    root.querySelector('[data-role="hint"]')?.remove();
+    root.querySelector('[data-role="table"]')?.replaceChildren();
+    const foot = root.querySelector('[data-role="foot"]') as HTMLElement | null;
+    if (foot) foot.hidden = true;
+    fallBackToPortrait();
   }
 
   function perModeLabel(p: PerModeKey): string {

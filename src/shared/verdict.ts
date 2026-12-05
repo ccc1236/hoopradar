@@ -30,6 +30,11 @@ export interface MovesResult {
   moves: Move[];
 }
 
+/** Percentiles carry one decimal; round the change so 8.2 - 3.2 is 5, not 4.999... */
+function round1(x: number): number {
+  return Math.round(x * 10) / 10;
+}
+
 function pct(slice: WindowSlice | null, key: SpiderStatKey): number | null {
   const v = slice?.percentiles[key];
   return typeof v === "number" && Number.isFinite(v) ? v : null;
@@ -41,7 +46,7 @@ function deltas(from: WindowSlice, to: WindowSlice): Move[] {
   for (const { key } of SPIDER_AXES) {
     const a = pct(from, key);
     const b = pct(to, key);
-    if (a !== null && b !== null) out.push({ key, delta: b - a });
+    if (a !== null && b !== null) out.push({ key, delta: round1(b - a) });
   }
   return out;
 }
@@ -50,7 +55,7 @@ function deltas(from: WindowSlice, to: WindowSlice): Move[] {
 export function axisDelta(data: SpiderData, key: SpiderStatKey): number | null {
   const a = pct(data.windows.season, key);
   const b = pct(data.windows.L5, key);
-  return a === null || b === null ? null : b - a;
+  return a === null || b === null ? null : round1(b - a);
 }
 
 /** Trending up, cooling off, steady, back from absence, or not enough games (see the 2026-12-05 radar card design). */

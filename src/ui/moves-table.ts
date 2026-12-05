@@ -48,8 +48,9 @@ export function renderMovesTable(data: SpiderData): HTMLTableElement | null {
     const bar = el("div", undefined, "bar");
     const fill = el("i", undefined, side);
     fill.style.width = `${Math.min(BAR_MAX, Math.round(Math.abs(delta) * 1.1 * 10) / 10)}px`;
-    const label = el("b", `${delta > 0 ? "+" : ""}${delta}`, side);
-    label.dataset["v"] = String(delta);
+    const shown = Math.round(delta);
+    const label = el("b", `${shown > 0 ? "+" : ""}${shown}`, side);
+    label.dataset["v"] = String(shown);
     bar.append(fill, label);
     const cell = el("td", undefined, "barcell");
     cell.appendChild(bar);

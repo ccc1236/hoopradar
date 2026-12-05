@@ -31,7 +31,7 @@ export const SPIDER_AXES: readonly SpiderAxisConfig[] = [
  * - Null renders as a dash.
  */
 export function formatAxisValue(key: SpiderStatKey, v: number | null | undefined): string {
-  if (v === null || v === undefined || Number.isNaN(v)) return "—";
+  if (v === null || v === undefined || Number.isNaN(v)) return "-";
   if (key === "TS_PCT") {
     const s = v.toFixed(3);
     return s.startsWith("0") ? s.slice(1) : s;

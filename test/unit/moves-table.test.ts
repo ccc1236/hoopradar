@@ -53,4 +53,12 @@ describe("renderMovesTable", () => {
   it("is null without Season data", () => {
     expect(renderMovesTable({ ...sample, windows: { ...sample.windows, season: null } })).toBeNull();
   });
+  it("shows whole-number changes", () => {
+    const d: SpiderData = { ...sample, windows: { ...sample.windows,
+      season: slice([33.1, 80, 88, 78, 75, 60, 30, 62, 79], [1.4, 19.6, 9.8, 5.1, 1.3, 0.7, 3.0, 0.578, 0.251]),
+      L5: slice([45.3, 80, 88, 78, 75, 60, 30, 62, 79], [2.0, 19.6, 9.8, 5.1, 1.3, 0.7, 3.0, 0.578, 0.251]) } };
+    const b = renderMovesTable(d)!.querySelector("tr[data-key='FG3M'] .bar b") as HTMLElement;
+    expect(b.textContent).toBe("+12");
+    expect(b.dataset["v"]).toBe("12");
+  });
 });

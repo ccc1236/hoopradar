@@ -36,6 +36,6 @@ describe("SPIDER_AXES", () => {
   });
 
   it("renders null as a dash", () => {
-    expect(formatAxisValue("PTS", null)).toBe("—");
+    expect(formatAxisValue("PTS", null)).toBe("-");
   });
 });

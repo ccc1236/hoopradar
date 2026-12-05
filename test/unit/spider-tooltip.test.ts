@@ -440,4 +440,34 @@ describe("spider tooltip controller", () => {
     await vi.waitFor(() => expect(document.querySelectorAll(".hoopradar-spider-host").length).toBe(1));
     expect(send).toHaveBeenLastCalledWith(expect.objectContaining({ yahooId: "7777" }));
   });
+  it("keeps a pinned unmapped player portrait, without the table or footnote", async () => {
+    Object.defineProperty(window, "innerWidth", { value: 1400, configurable: true });
+    send.mockResolvedValue({ type: "getSpiderDataResponse", ok: false, reason: "no-mapping" });
+    click();
+    await vi.waitFor(() => expect(shadow().textContent).toContain("No NBA mapping"));
+    const slab = shadow().querySelector(".slab")!;
+    expect(slab.classList.contains("portrait")).toBe(true);
+    expect(slab.classList.contains("landscape")).toBe(false);
+    expect((shadow().querySelector('[data-role="foot"]') as HTMLElement).hidden).toBe(true);
+  });
+
+  it("drops the pin hint for a player with no stats", async () => {
+    send.mockResolvedValue({ type: "getSpiderDataResponse", ok: false, reason: "no-mapping" });
+    mouseover();
+    await vi.advanceTimersByTimeAsync(300);
+    await vi.waitFor(() => expect(shadow().textContent).toContain("No NBA mapping"));
+    expect(shadow().querySelector('[data-role="hint"]')).toBeNull();
+  });
+
+  it("removes a hover preview at once, even with motion on", async () => {
+    const orig = Element.prototype.animate;
+    Element.prototype.animate = vi.fn(() => ({ finished: new Promise(() => {}), cancel() {}, pause() {} })) as never;
+    try {
+      await openWith(trendingUpData);
+      mouseout();
+      expect(document.querySelector(".hoopradar-spider-host")).toBeNull();
+    } finally {
+      if (orig) Element.prototype.animate = orig; else delete (Element.prototype as { animate?: unknown }).animate;
+    }
+  });
 });

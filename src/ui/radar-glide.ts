@@ -114,6 +114,8 @@ export async function glideToPinned(root: ShadowRoot, applyPinned: () => void): 
 /** Fades the card out and removes it; removes at once without motion. */
 export async function fadeOutAndRemove(host: HTMLElement): Promise<void> {
   if (!motionAllowed()) { host.remove(); return; }
+  // Let the pointer reach the table (and the next player) while this fades.
+  host.style.pointerEvents = "none";
   host.shadowRoot?.querySelector(".slab")?.getAnimations({ subtree: true }).forEach((a) => a.cancel());
   const fade = host.animate([{ opacity: 1 }, { opacity: 0 }], { duration: FADE_MS, easing: "ease-out", fill: "forwards" });
   await fade.finished.catch(() => undefined);

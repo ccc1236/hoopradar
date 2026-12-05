@@ -29,4 +29,16 @@ describe("radar glide", () => {
     await fadeOutAndRemove(host);
     expect(host.isConnected).toBe(false);
   });
+  it("a fading card stops catching the mouse straight away", () => {
+    Element.prototype.animate = vi.fn(() => ({ finished: new Promise(() => {}), cancel() {} })) as never;
+    try {
+      const host = document.createElement("div");
+      document.body.appendChild(host);
+      void fadeOutAndRemove(host);
+      expect(host.style.pointerEvents).toBe("none");
+      expect(host.isConnected).toBe(true);
+    } finally {
+      delete (Element.prototype as { animate?: unknown }).animate;
+    }
+  });
 });

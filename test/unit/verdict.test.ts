@@ -82,4 +82,10 @@ describe("axisDelta", () => {
     expect(axisDelta(data(UP_S, UP_5), "TOV")).toBe(22);
     expect(axisDelta(data(UP_S, null), "TOV")).toBeNull();
   });
+  it("rounds percentile changes so a one-decimal move of exactly 5 counts", () => {
+    // 8.2 - 3.2 is 4.999999999999999 in floating point
+    const v = computeVerdict(data([3.2,3.2,3.2,50,50,50,50,50,50], [8.2,8.2,8.2,50,50,50,50,50,50]));
+    expect(v.kind).toBe("up");
+    expect(movesFor(data([33.1,50,50,50,50,50,50,50,50], [45.3,50,50,50,50,50,50,50,50]))!.moves[0]!.delta).toBe(12.2);
+  });
 });
