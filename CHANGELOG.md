@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.2.9 - 2026-12-05
+
+Housekeeping after the radar card redesign.
+
+- No more red `Failed to load resource ... 404` lines for `/assets/*.js` in the browser console on Yahoo pages. The build added preload hints for HoopRadar's own files to Yahoo's page, so Chrome looked for them on Yahoo's site. The files always loaded fine from the extension; the hints are now off.
+- The README's radar card picture shows the new design.
+
 ## v0.2.8 - 2026-12-05
 
 A redesigned radar card that tells you whether to act.

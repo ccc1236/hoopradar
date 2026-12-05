@@ -1,32 +1,81 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="420" height="380" viewBox="0 0 420 380" font-family="Segoe UI, Helvetica, Arial, sans-serif">
-<rect width="420" height="380" rx="12" fill="#1F3645"/>
-<text x="20" y="34" font-size="16" font-weight="700" fill="#FFFFFF">J. Marlow</text><text x="20" y="54" font-size="12" fill="#9CA3AF">SF · Per Game · percentile vs league</text>
-<polygon fill="none" stroke="rgba(255,255,255,.08)" points="210.0,178.5 229.0,185.4 239.1,202.9 235.5,222.8 220.1,235.7 199.9,235.7 184.5,222.8 180.9,202.9 191.0,185.4"/>
-<polygon fill="none" stroke="rgba(255,255,255,.08)" points="210.0,149.0 247.9,162.8 268.1,197.8 261.1,237.5 230.2,263.4 189.8,263.4 158.9,237.5 151.9,197.8 172.1,162.8"/>
-<polygon fill="none" stroke="rgba(255,255,255,.08)" points="210.0,119.5 266.9,140.2 297.2,192.6 286.6,252.2 240.3,291.2 179.7,291.2 133.4,252.3 122.8,192.6 153.1,140.2"/>
-<polygon fill="none" stroke="rgba(255,255,255,.18)" points="210.0,90.0 285.8,117.6 326.2,187.5 312.2,267.0 250.4,318.9 169.6,318.9 107.8,267.0 93.8,187.5 134.2,117.6"/>
-<line x1="210.0" y1="208.0" x2="210.0" y2="90.0" stroke="rgba(255,255,255,.08)"/>
-<text x="210.0" y="72.8" font-size="12" fill="#9CA3AF" text-anchor="middle">3PM</text>
-<line x1="210.0" y1="208.0" x2="285.8" y2="117.6" stroke="rgba(255,255,255,.08)"/>
-<text x="299.5" y="105.3" font-size="12" fill="#9CA3AF" text-anchor="middle">PTS</text>
-<line x1="210.0" y1="208.0" x2="326.2" y2="187.5" stroke="rgba(255,255,255,.08)"/>
-<text x="347.1" y="187.8" font-size="12" fill="#9CA3AF" text-anchor="middle">REB</text>
-<line x1="210.0" y1="208.0" x2="312.2" y2="267.0" stroke="rgba(255,255,255,.08)"/>
-<text x="330.6" y="281.6" font-size="12" fill="#9CA3AF" text-anchor="middle">AST</text>
-<line x1="210.0" y1="208.0" x2="250.4" y2="318.9" stroke="rgba(255,255,255,.08)"/>
-<text x="257.6" y="342.8" font-size="12" fill="#9CA3AF" text-anchor="middle">STL</text>
-<line x1="210.0" y1="208.0" x2="169.6" y2="318.9" stroke="rgba(255,255,255,.08)"/>
-<text x="162.4" y="342.8" font-size="12" fill="#9CA3AF" text-anchor="middle">BLK</text>
-<line x1="210.0" y1="208.0" x2="107.8" y2="267.0" stroke="rgba(255,255,255,.08)"/>
-<text x="89.4" y="281.6" font-size="12" fill="#9CA3AF" text-anchor="middle">TO↓</text>
-<line x1="210.0" y1="208.0" x2="93.8" y2="187.5" stroke="rgba(255,255,255,.08)"/>
-<text x="72.9" y="187.8" font-size="12" fill="#9CA3AF" text-anchor="middle">TS%</text>
-<line x1="210.0" y1="208.0" x2="134.2" y2="117.6" stroke="rgba(255,255,255,.08)"/>
-<text x="120.5" y="105.3" font-size="12" fill="#9CA3AF" text-anchor="middle">USG%</text>
-<polygon data-window="season" points="210.0,134.8 269.2,137.5 262.3,198.8 281.5,249.3 232.2,269.0 197.9,241.3 160.9,236.3 126.3,193.2 149.3,135.7" fill="#9CA3AF" fill-opacity="0.18" stroke="#9CA3AF" stroke-opacity="0.55" stroke-width="1.5" stroke-linejoin="round"/>
-<polygon data-window="L10" points="210.0,125.4 273.7,132.1 268.1,197.8 277.4,246.9 234.2,274.5 195.9,246.8 156.9,238.7 119.4,192.0 146.3,132.1" fill="#0ABAB5" fill-opacity="0.22" stroke="#0ABAB5" stroke-opacity="0.7" stroke-width="1.5" stroke-linejoin="round"/>
-<polygon data-window="L5" points="210.0,111.2 279.0,125.7 258.8,199.4 285.6,251.7 237.4,283.4 198.7,239.0 148.7,243.4 107.7,190.0 143.3,128.5" fill="#F59E0B" fill-opacity="0.3" stroke="#F59E0B" stroke-opacity="0.9" stroke-width="1.5" stroke-linejoin="round"/>
-<rect x="100.0" y="350" width="12" height="12" rx="2" fill="#9CA3AF"/><text x="118.0" y="360" font-size="12" fill="#E5E7EB">Season</text>
-<rect x="180.0" y="350" width="12" height="12" rx="2" fill="#0ABAB5"/><text x="198.0" y="360" font-size="12" fill="#E5E7EB">L10</text>
-<rect x="260.0" y="350" width="12" height="12" rx="2" fill="#F59E0B"/><text x="278.0" y="360" font-size="12" fill="#E5E7EB">L5</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="372" height="548" viewBox="0 0 372 548" font-family="Barlow, 'Segoe UI', Helvetica, Arial, sans-serif">
+<defs><linearGradient id="slab" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef1eb"/><stop offset=".55" stop-color="#c9d0c6"/><stop offset="1" stop-color="#e3e7e0"/></linearGradient><radialGradient id="win" cx=".5" cy=".46" r=".7"><stop offset="0" stop-color="#fbfcf9"/><stop offset=".7" stop-color="#edf0ea"/></radialGradient><clipPath id="card"><rect x="20" y="88" width="332" height="440" rx="8"/></clipPath></defs>
+<rect x="0" y="0" width="372" height="548" rx="16" fill="url(#slab)" stroke="rgba(0,0,0,.14)"/>
+<rect x="10" y="10" width="352" height="66" rx="8" fill="#2c3631"/>
+<text x="24" y="32" font-size="10" font-weight="700" letter-spacing="1.4" fill="#a9b4ad">ATL · SF · PER GAME</text>
+<text x="24" y="62" font-family="'Barlow Condensed', 'Arial Narrow', 'Segoe UI', Arial, sans-serif" font-size="28" font-weight="800" fill="#edf0ea">J. Marlow</text>
+<rect x="12" y="84" width="348" height="452" rx="10" fill="#3b6ea8"/>
+<g clip-path="url(#card)"><rect x="20" y="88" width="332" height="440" fill="#f6f8f3"/>
+<rect x="16" y="88" width="340" height="60" fill="#dcefe0"/><rect x="16" y="146" width="340" height="2" fill="#3b6ea8"/>
+<rect x="30" y="98" width="46" height="40" rx="6" fill="#2f7d46"/>
+<text x="53" y="118" text-anchor="middle" font-family="'Barlow Condensed', 'Arial Narrow', 'Segoe UI', Arial, sans-serif" font-size="15" font-weight="800" fill="#fff">▲ 6/9</text>
+<text x="53" y="132" text-anchor="middle" font-size="9" font-weight="700" fill="#fff" opacity=".9">L5</text>
+<text x="88" y="118" font-family="'Barlow Condensed', 'Arial Narrow', 'Segoe UI', Arial, sans-serif" font-size="21" font-weight="800" letter-spacing=".4" fill="#1f5a33">TRENDING UP</text>
+<text x="88" y="134" font-size="11.5" fill="#4c5752">Last 5 up on 6 of 9 stats, down on 3</text>
+<rect x="16" y="148" width="340" height="380" fill="url(#win)"/>
+<polygon points="186.0,291.5 199.2,296.3 206.2,308.4 203.8,322.2 193.0,331.3 179.0,331.3 168.2,322.2 165.8,308.4 172.8,296.3" fill="none" stroke="#d2d9ce" stroke-width="1"/>
+<polygon points="186.0,271.0 212.4,280.6 226.4,304.9 221.5,332.5 200.0,350.5 172.0,350.5 150.5,332.5 145.6,304.9 159.6,280.6" fill="none" stroke="#d2d9ce" stroke-width="1" stroke-dasharray="3 3"/>
+<polygon points="186.0,250.5 225.5,264.9 246.6,301.3 239.3,342.8 207.0,369.8 165.0,369.8 132.7,342.8 125.4,301.3 146.5,264.9" fill="none" stroke="#d2d9ce" stroke-width="1"/>
+<polygon points="186.0,230.0 238.7,249.2 266.8,297.8 257.0,353.0 214.0,389.1 158.0,389.1 115.0,353.0 105.2,297.8 133.3,249.2" fill="none" stroke="#d2d9ce" stroke-width="1.3"/>
+<line x1="186" y1="312" x2="186.0" y2="230.0" stroke="#d2d9ce"/>
+<line x1="186" y1="312" x2="238.7" y2="249.2" stroke="#d2d9ce"/>
+<line x1="186" y1="312" x2="266.8" y2="297.8" stroke="#d2d9ce"/>
+<line x1="186" y1="312" x2="257.0" y2="353.0" stroke="#d2d9ce"/>
+<line x1="186" y1="312" x2="214.0" y2="389.1" stroke="#d2d9ce"/>
+<line x1="186" y1="312" x2="158.0" y2="389.1" stroke="#d2d9ce"/>
+<line x1="186" y1="312" x2="115.0" y2="353.0" stroke="#d2d9ce"/>
+<line x1="186" y1="312" x2="105.2" y2="297.8" stroke="#d2d9ce"/>
+<line x1="186" y1="312" x2="133.3" y2="249.2" stroke="#d2d9ce"/>
+<polygon points="186.0,266.9 228.2,261.7 257.1,299.5 241.4,344.0 207.0,369.8 169.2,358.2 164.7,324.3 135.9,303.2 144.4,262.4" fill="rgba(150,165,155,.14)" stroke="#9aa69f" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="4 3"/>
+<polygon points="186.0,261.2 226.6,263.6 259.5,299.0 244.2,345.6 205.6,365.9 168.1,361.3 160.4,326.8 131.1,302.3 145.9,264.3" fill="rgba(224,160,48,.16)" stroke="#e0a030" stroke-width="1.6" stroke-linejoin="round"/>
+<polygon points="186.0,251.3 224.0,266.8 261.9,298.6 248.5,348.1 202.3,356.7 166.9,364.4 149.1,333.3 124.6,301.2 148.0,266.8" fill="rgba(47,99,163,.26)" stroke="#2f63a3" stroke-width="2.4" stroke-linejoin="round"/>
+<circle cx="186.0" cy="251.3" r="2.8" fill="#2f63a3"/>
+<circle cx="224.0" cy="266.8" r="2.8" fill="#2f63a3"/>
+<circle cx="261.9" cy="298.6" r="2.8" fill="#2f63a3"/>
+<circle cx="248.5" cy="348.1" r="2.8" fill="#2f63a3"/>
+<circle cx="202.3" cy="356.7" r="2.8" fill="#2f63a3"/>
+<circle cx="166.9" cy="364.4" r="2.8" fill="#2f63a3"/>
+<circle cx="149.1" cy="333.3" r="2.8" fill="#2f63a3"/>
+<circle cx="124.6" cy="301.2" r="2.8" fill="#2f63a3"/>
+<circle cx="148.0" cy="266.8" r="2.8" fill="#2f63a3"/>
+<text x="186.0" y="182.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2c3631">3PM<tspan fill="#2f7d46" font-size="10"> ▲</tspan></text>
+<text x="186.0" y="194.0" text-anchor="middle" font-size="10.5" fill="#7d8982">1.4</text>
+<text x="186.0" y="205.0" text-anchor="middle" font-size="10.5" fill="#9a6408">1.6</text>
+<text x="186.0" y="216.0" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1f4f8a">2.0</text>
+<text x="265.1" y="217.8" text-anchor="start" font-size="11.5" font-weight="700" fill="#2c3631">PTS<tspan fill="#b8473d" font-size="10"> ▼</tspan></text>
+<text x="265.1" y="229.8" text-anchor="start" font-size="10.5" fill="#7d8982">19.6</text>
+<text x="265.1" y="240.8" text-anchor="start" font-size="10.5" fill="#9a6408">18.9</text>
+<text x="265.1" y="251.8" text-anchor="start" font-size="10.5" font-weight="700" fill="#1f4f8a">17.8</text>
+<text x="289.6" y="293.7" text-anchor="start" font-size="11.5" font-weight="700" fill="#2c3631">REB</text>
+<text x="289.6" y="305.7" text-anchor="start" font-size="10.5" fill="#7d8982">9.8</text>
+<text x="289.6" y="316.7" text-anchor="start" font-size="10.5" fill="#9a6408">10.4</text>
+<text x="289.6" y="327.7" text-anchor="start" font-size="10.5" font-weight="700" fill="#1f4f8a">11.2</text>
+<text x="272.6" y="362.0" text-anchor="start" font-size="11.5" font-weight="700" fill="#2c3631">AST<tspan fill="#2f7d46" font-size="10"> ▲</tspan></text>
+<text x="272.6" y="374.0" text-anchor="start" font-size="10.5" fill="#7d8982">5.1</text>
+<text x="272.6" y="385.0" text-anchor="start" font-size="10.5" fill="#9a6408">5.6</text>
+<text x="272.6" y="396.0" text-anchor="start" font-size="10.5" font-weight="700" fill="#1f4f8a">6.4</text>
+<text x="220.2" y="406.0" text-anchor="start" font-size="11.5" font-weight="700" fill="#2c3631">STL<tspan fill="#b8473d" font-size="10"> ▼</tspan></text>
+<text x="220.2" y="418.0" text-anchor="start" font-size="10.5" fill="#7d8982">1.3</text>
+<text x="220.2" y="429.0" text-anchor="start" font-size="10.5" fill="#9a6408">1.2</text>
+<text x="220.2" y="440.0" text-anchor="start" font-size="10.5" font-weight="700" fill="#1f4f8a">1.0</text>
+<text x="151.8" y="406.0" text-anchor="end" font-size="11.5" font-weight="700" fill="#2c3631">BLK<tspan fill="#2f7d46" font-size="10"> ▲</tspan></text>
+<text x="151.8" y="418.0" text-anchor="end" font-size="10.5" fill="#7d8982">0.7</text>
+<text x="151.8" y="429.0" text-anchor="end" font-size="10.5" fill="#9a6408">0.8</text>
+<text x="151.8" y="440.0" text-anchor="end" font-size="10.5" font-weight="700" fill="#1f4f8a">0.9</text>
+<text x="99.4" y="362.0" text-anchor="end" font-size="11.5" font-weight="700" fill="#2c3631">TO↓<tspan fill="#2f7d46" font-size="10"> ▲</tspan></text>
+<text x="99.4" y="374.0" text-anchor="end" font-size="10.5" fill="#7d8982">3.0</text>
+<text x="99.4" y="385.0" text-anchor="end" font-size="10.5" fill="#9a6408">2.8</text>
+<text x="99.4" y="396.0" text-anchor="end" font-size="10.5" font-weight="700" fill="#1f4f8a">2.4</text>
+<text x="82.4" y="293.7" text-anchor="end" font-size="11.5" font-weight="700" fill="#2c3631">TS%<tspan fill="#2f7d46" font-size="10"> ▲</tspan></text>
+<text x="82.4" y="305.7" text-anchor="end" font-size="10.5" fill="#7d8982">.578</text>
+<text x="82.4" y="316.7" text-anchor="end" font-size="10.5" fill="#9a6408">.590</text>
+<text x="82.4" y="327.7" text-anchor="end" font-size="10.5" font-weight="700" fill="#1f4f8a">.612</text>
+<text x="106.9" y="217.8" text-anchor="end" font-size="11.5" font-weight="700" fill="#2c3631">USG%</text>
+<text x="106.9" y="229.8" text-anchor="end" font-size="10.5" fill="#7d8982">25.1</text>
+<text x="106.9" y="240.8" text-anchor="end" font-size="10.5" fill="#9a6408">24.6</text>
+<text x="106.9" y="251.8" text-anchor="end" font-size="10.5" font-weight="700" fill="#1f4f8a">23.8</text>
+<rect x="108" y="483" width="14" height="10" rx="2" fill="none" stroke="#9aa69f" stroke-width="2" stroke-dasharray="3 2"/><text x="127" y="492" font-size="11" fill="#66716b">Season</text>
+<rect x="180" y="483" width="14" height="10" rx="2" fill="#e0a030"/><text x="199" y="492" font-size="11" fill="#66716b">L10</text>
+<rect x="234" y="483" width="14" height="10" rx="2" fill="#2f63a3"/><text x="253" y="492" font-size="11" fill="#66716b">L5</text>
+<text x="186" y="515" text-anchor="middle" font-size="11" fill="#66716b">Click the name to pin and see the biggest moves</text>
+</g></svg>

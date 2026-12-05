@@ -5,7 +5,8 @@ import manifest from "./manifest.json" with { type: "json" };
 
 export default defineConfig({
   plugins: [crx({ manifest })],
-  build: { rollupOptions: { input: {} } },
+  // No modulepreload hints: they land in Yahoo's page as /assets/*.js and 404 there.
+  build: { modulePreload: false, rollupOptions: { input: {} } },
   test: {
     globals: true,
     environment: "node",
