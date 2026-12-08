@@ -98,6 +98,7 @@ Expected within ~2s of page load:
 - Each player row has three new cells with real values (e.g. `.563`, `.617`, `36.8`). Mapped players show numbers; unmapped show `-`.
 - The traditional stat cells (PTS, REB, AST, etc.) match nba.com Season + Per Game numbers (since Season + PerGame is the default filter).
 - Yahoo's native stat-range filter is greyed out with "(HoopRadar active)" appended.
+- Search for a player name and press Enter (URL becomes `/playersearch?...&search=<name>`): the filter bar, columns and hover card still appear. Clear the search and press Enter: they appear again on the full list.
 
 ## 2. Change the window dropdown to "L5"
 

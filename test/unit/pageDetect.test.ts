@@ -22,6 +22,14 @@ describe("detectPage", () => {
     expect(detectPage("https://basketball.fantasysports.yahoo.com/nba/123456/players?status=A&pos=PG"))
       .toEqual({ kind: "players", leagueId: "123456" });
   });
+  it("treats Yahoo's player search results as the Players page", () => {
+    expect(detectPage("https://basketball.fantasysports.yahoo.com/nba/89784/playersearch?&search=lebron"))
+      .toEqual({ kind: "players", leagueId: "89784" });
+  });
+  it("treats a cleared player search as the Players page", () => {
+    expect(detectPage("https://basketball.fantasysports.yahoo.com/nba/89784/playersearch?&search="))
+      .toEqual({ kind: "players", leagueId: "89784" });
+  });
   it("returns unknown for unrelated routes", () => {
     expect(detectPage("https://basketball.fantasysports.yahoo.com/nba/123456/matchup"))
       .toEqual({ kind: "unknown" });

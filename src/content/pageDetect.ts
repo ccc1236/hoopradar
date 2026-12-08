@@ -8,9 +8,9 @@ export interface PageInfo {
 const HOST = "basketball.fantasysports.yahoo.com";
 // My Team URLs use either the literal "team" or a numeric team ID
 // (e.g. /nba/9144/1), and since the 2026-27 season also the numeric ID
-// followed by "/team" (e.g. /nba/624/1/team). The Players page is always
-// literal "players".
-const ROUTE_RE = /^\/nba\/([^/]+)\/(team|players|\d+(?:\/team)?)\/?$/;
+// followed by "/team" (e.g. /nba/624/1/team). The Players page is literal
+// "players", or "playersearch" after a name search (same table).
+const ROUTE_RE = /^\/nba\/([^/]+)\/(team|players|playersearch|\d+(?:\/team)?)\/?$/;
 
 export function detectPage(href: string): PageInfo {
   let url: URL;
@@ -24,6 +24,6 @@ export function detectPage(href: string): PageInfo {
   if (!m) return { kind: "unknown" };
   const leagueId = m[1]!;
   const route = m[2]!;
-  if (route === "players") return { kind: "players", leagueId };
+  if (route === "players" || route === "playersearch") return { kind: "players", leagueId };
   return { kind: "myTeam", leagueId };
 }
