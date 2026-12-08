@@ -1,5 +1,7 @@
 # Share card - design
 
+> **Superseded (2026-12-08)** by `2026-12-08-share-card-design.md`, written after the v0.2.8 radar card redesign. Kept for history.
+
 Date: 2026-10-31
 Status: approved 2026-10-31
 

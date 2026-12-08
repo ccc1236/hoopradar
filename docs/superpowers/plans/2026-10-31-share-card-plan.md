@@ -1,5 +1,7 @@
 # Share Card Implementation Plan
 
+> **Superseded (2026-12-08):** the design changed (see `docs/superpowers/specs/2026-12-08-share-card-design.md`). Do not build from this plan.
+
 > **Update before building (2026-11-07):** L5 and L10 became each player's own last games, and Per 100 was removed. So the small-sample chip now only fires for players with fewer total games, the Per mode chip has two values, `SpiderData` now carries `lastPlayed`, and a last-played chip is needed. Revise Task 2 accordingly.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
