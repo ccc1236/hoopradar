@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.2.13 - 2026-12-08
+
+- HoopRadar now works on the Players page after a name search. Searching (or clearing the search) took you to Yahoo's search results page, where the columns and hover card did not appear until you left the page and came back.
+
 ## v0.2.12 - 2026-12-05
 
 Radar card name plate fixes.
