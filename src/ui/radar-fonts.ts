@@ -4,7 +4,7 @@ export const FONT_DISPLAY = "'HoopRadar Barlow Condensed', 'Barlow Condensed', '
 
 const STYLE_ID = "hoopradar-fonts";
 
-const FACES: ReadonlyArray<{ family: string; weight: number; file: string }> = [
+export const RADAR_FACES: ReadonlyArray<{ family: string; weight: number; file: string }> = [
   { family: "HoopRadar Barlow", weight: 400, file: "barlow-latin-400-normal.woff2" },
   { family: "HoopRadar Barlow", weight: 500, file: "barlow-latin-500-normal.woff2" },
   { family: "HoopRadar Barlow", weight: 600, file: "barlow-latin-600-normal.woff2" },
@@ -24,7 +24,7 @@ export function ensureRadarFonts(doc: Document = document): void {
   if (typeof getURL !== "function") return;
   const style = doc.createElement("style");
   style.id = STYLE_ID;
-  style.textContent = FACES.map((f) =>
+  style.textContent = RADAR_FACES.map((f) =>
     `@font-face { font-family: '${f.family}'; font-style: normal; font-weight: ${f.weight}; font-display: swap; ` +
     `src: url("${getURL(`public/fonts/${f.file}`)}") format("woff2"); }`,
   ).join("\n");
