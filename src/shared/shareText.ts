@@ -21,20 +21,3 @@ export function shareStripText(perMode: PerModeKey, asOf: number, now: Date = ne
   const day = new Date(asOf).toLocaleDateString("en-US", { month: "short", day: "numeric" });
   return { facts: `${currentSeason(now)} · ${per} · As of ${day}`, legal: LEGAL };
 }
-
-function slug(name: string): string {
-  return name
-    .replace(/['’]/g, "")
-    .normalize("NFD")
-    .replace(/\p{M}/gu, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-}
-
-/** `hoopradar-<player-slug>-<yyyy-mm-dd>-<wide|tall>.png`, dated by the data's as-of day. */
-export function shareFilename(name: string, asOf: number, layout: ShareLayout): string {
-  const d = new Date(asOf);
-  const ymd = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-  return `hoopradar-${slug(name)}-${ymd}-${layout}.png`;
-}

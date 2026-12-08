@@ -7,10 +7,10 @@ import { SPIDER_AXES, formatAxisValue } from "../shared/spiderAxes.js";
 import { lastPlayedText } from "../shared/lastPlayed.js";
 import { updatedText } from "../pages/statusText.js";
 import { computeVerdict, movesFor } from "../shared/verdict.js";
-import { shareAsOf, shareFilename, shareStripText, type ShareLayout } from "../shared/shareText.js";
+import { shareAsOf, shareStripText, type ShareLayout } from "../shared/shareText.js";
 import { prepareShareClone } from "./share-clone.js";
 import { renderSharePng } from "./share-render.js";
-import { copyPng, savePng } from "./share-actions.js";
+import { copyPng } from "./share-actions.js";
 import { yahooPosition } from "../content/yahoo.js";
 import type {
   GetSpiderDataRequest,
@@ -27,11 +27,10 @@ const FOOTNOTE_TEXT = "Bar and number: change in league percentile. TO counts as
 const STRIP_EMPTY_TEXT = "Click an axis to see rank and league average.";
 const SHARE_STATUS_MS = 1800;
 const SHARE_ICON = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7 9l5-5 5 5M5 14v5h14v-5"/></svg>';
-const SHARE_ACTIONS: ReadonlyArray<{ action: string; label: string; kind: "copy" | "save"; layout: ShareLayout }> = [
-  { action: "copy-wide", label: "Copy wide", kind: "copy", layout: "wide" },
-  { action: "copy-tall", label: "Copy tall", kind: "copy", layout: "tall" },
-  { action: "save-wide", label: "Save wide", kind: "save", layout: "wide" },
-  { action: "save-tall", label: "Save tall", kind: "save", layout: "tall" },
+// Copy only: Yahoo sandboxes its pages without allow-downloads, so a save would be silently blocked.
+const SHARE_ACTIONS: ReadonlyArray<{ action: string; label: string; layout: ShareLayout }> = [
+  { action: "copy-wide", label: "Copy wide", layout: "wide" },
+  { action: "copy-tall", label: "Copy tall", layout: "tall" },
 ];
 
 /** Sage slab look (see the 2026-12-05 radar card design). */
@@ -139,7 +138,6 @@ export interface SpiderTooltipDeps {
   share?: {
     render: (clone: HTMLElement) => Promise<Blob>;
     copy: (blob: Promise<Blob>) => Promise<void>;
-    save: (blob: Blob, filename: string) => void;
   };
 }
 
@@ -168,7 +166,7 @@ export function createSpiderTooltipController(deps: SpiderTooltipDeps): SpiderTo
   let currentData: SpiderData | null = null;
   let renderedAt = 0;
   let shareStatusTimer: ReturnType<typeof setTimeout> | null = null;
-  const share = deps.share ?? { render: renderSharePng, copy: copyPng, save: savePng };
+  const share = deps.share ?? { render: renderSharePng, copy: copyPng };
 
   function dismiss(): void {
     if (openCard) {
@@ -224,7 +222,7 @@ export function createSpiderTooltipController(deps: SpiderTooltipDeps): SpiderTo
       item.textContent = a.label;
       item.addEventListener("click", () => {
         closeShareMenu();
-        void runShare(a.kind, a.layout);
+        void runShare(a.layout);
       });
       menu.appendChild(item);
     }
@@ -250,20 +248,15 @@ export function createSpiderTooltipController(deps: SpiderTooltipDeps): SpiderTo
     }, SHARE_STATUS_MS);
   }
 
-  async function runShare(kind: "copy" | "save", layout: ShareLayout): Promise<void> {
+  async function runShare(layout: ShareLayout): Promise<void> {
     const slab = q(".slab");
     const data = currentData;
     const card = openCard;
     if (!slab || !data || !card) return;
     const asOf = shareAsOf(data, renderedAt);
     const clone = prepareShareClone(slab, data, layout, shareStripText(data.perMode, asOf));
-    const blob = share.render(clone);
     let text: string;
-    if (kind === "copy") {
-      try { await share.copy(blob); text = "Copied"; } catch { text = "Copy failed, try Save"; }
-    } else {
-      try { share.save(await blob, shareFilename(data.name, asOf, layout)); text = "Saved"; } catch { text = "Save failed"; }
-    }
+    try { await share.copy(share.render(clone)); text = "Copied"; } catch { text = "Copy failed"; }
     if (openCard === card) showShareStatus(text);
   }
 

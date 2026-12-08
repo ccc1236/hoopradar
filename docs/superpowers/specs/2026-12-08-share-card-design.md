@@ -1,7 +1,9 @@
 # Share card - design (revised)
 
 Date: 2026-12-08
-Status: approved 2026-12-08
+Status: approved 2026-12-08, amended 2026-12-08 (Save dropped, see below)
+
+> **Amendment (2026-12-08, owner's decision):** Save is dropped; the menu has `Copy wide` and `Copy tall` only, and a failed copy says `Copy failed`. In testing on Yahoo, the download was silently blocked: Yahoo serves its pages with a CSP sandbox without `allow-downloads` (console: "Download is disallowed. The frame initiating or instantiating the download is sandboxed"). Alternatives were the `downloads` permission or a HoopRadar tab that saves and closes; the owner chose copy only. Anyone who wants a file can paste the image somewhere and save it. Text below that mentions Save, the filename or `Saved` is superseded by this note.
 Supersedes: `2026-10-31-share-card-design.md` (written before the v0.2.8 radar card redesign)
 
 ## Intent

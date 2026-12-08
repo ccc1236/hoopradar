@@ -10,6 +10,8 @@
 
 **Spec:** `docs/superpowers/specs/2026-12-08-share-card-design.md`
 
+> **Amendment (2026-12-08):** Save was dropped after Task 4 (Yahoo's sandbox blocks downloads; see the spec's amendment). `savePng`, `shareFilename` and the Save menu items were removed; the menu is `Copy wide`, `Copy tall`, and a failed copy says `Copy failed`.
+
 ## Global Constraints
 
 - Menu items, in order: `Copy wide`, `Copy tall`, `Save wide`, `Save tall`.

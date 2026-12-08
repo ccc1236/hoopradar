@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { shareAsOf, shareFilename, shareStripText } from "../../src/shared/shareText.js";
+import { shareAsOf, shareStripText } from "../../src/shared/shareText.js";
 import type { SpiderData } from "../../src/shared/spider.js";
 
 const data: SpiderData = {
@@ -23,14 +23,5 @@ describe("shareAsOf", () => {
     const nov3 = new Date(2026, 10, 3).getTime();
     expect(shareAsOf({ ...data, staleSince: nov3 }, dec8)).toBe(nov3);
     expect(shareAsOf(data, dec8)).toBe(dec8);
-  });
-});
-
-describe("shareFilename", () => {
-  it("filenames slug the name and carry the as-of date and layout", () => {
-    expect(shareFilename("Leaky Black", dec8, "tall")).toBe("hoopradar-leaky-black-2026-12-08-tall.png");
-    expect(shareFilename("Nikola Jokić", dec8, "wide")).toBe("hoopradar-nikola-jokic-2026-12-08-wide.png");
-    expect(shareFilename("D'Angelo Russell", dec8, "wide")).toBe("hoopradar-dangelo-russell-2026-12-08-wide.png");
-    expect(shareFilename("Jaren Jackson Jr.", dec8, "tall")).toBe("hoopradar-jaren-jackson-jr-2026-12-08-tall.png");
   });
 });

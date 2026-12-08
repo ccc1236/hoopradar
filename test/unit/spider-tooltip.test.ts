@@ -503,7 +503,6 @@ describe("share icon and menu", () => {
   let share: {
     render: ReturnType<typeof vi.fn<[HTMLElement], Promise<Blob>>>;
     copy: ReturnType<typeof vi.fn<[Promise<Blob>], Promise<void>>>;
-    save: ReturnType<typeof vi.fn<[Blob, string], void>>;
   };
   let controller: ReturnType<typeof createSpiderTooltipController>;
   let row: ReturnType<typeof makeRow>;
@@ -518,7 +517,6 @@ describe("share icon and menu", () => {
     share = {
       render: vi.fn(async (_c: HTMLElement) => new Blob(["png"])),
       copy: vi.fn(async (b: Promise<Blob>) => { await b; }),
-      save: vi.fn((_b: Blob, _f: string) => {}),
     };
     controller = createSpiderTooltipController({ table: row.table, send, getPerMode: () => "PerGame", getWindow: () => "Last5", share });
   });
@@ -555,25 +553,23 @@ describe("share icon and menu", () => {
     expect(root.querySelector('[data-role="share"]')).toBeNull();
   });
 
-  it("a pinned card with data has a share icon whose menu lists four actions", async () => {
+  it("a pinned card with data has a share icon whose menu lists the two copy actions", async () => {
     const root = await pinWith(trendingUpData);
     (root.querySelector('[data-role="share"]') as HTMLElement).click();
-    expect(menuLabels(root)).toEqual(["Copy wide", "Copy tall", "Save wide", "Save tall"]);
+    expect(menuLabels(root)).toEqual(["Copy wide", "Copy tall"]);
   });
 
-  it("a card with nothing to compare offers only the tall actions", async () => {
+  it("a card with nothing to compare offers only Copy tall", async () => {
     const root = await pinWith({ ...trendingUpData, windows: { ...trendingUpData.windows, season: null } });
     (root.querySelector('[data-role="share"]') as HTMLElement).click();
-    expect(menuLabels(root)).toEqual(["Copy tall", "Save tall"]);
+    expect(menuLabels(root)).toEqual(["Copy tall"]);
   });
 
-  it("Save tall saves a portrait clone under the right filename and says Saved", async () => {
+  it("Copy tall copies a portrait clone and closes the menu", async () => {
     const root = await pinWith(trendingUpData);
-    await pick(root, "save-tall");
-    const clone = share.render.mock.calls[0]![0] as HTMLElement;
-    expect(clone.classList.contains("portrait")).toBe(true);
-    expect(share.save).toHaveBeenCalledWith(expect.any(Blob), expect.stringMatching(/^hoopradar-jalen-johnson-\d{4}-\d{2}-\d{2}-tall\.png$/));
-    expect(root.querySelector('[data-role="share-status"]')!.textContent).toBe("Saved");
+    await pick(root, "copy-tall");
+    expect((share.render.mock.calls[0]![0] as HTMLElement).classList.contains("portrait")).toBe(true);
+    expect(share.copy).toHaveBeenCalledTimes(1);
     expect(root.querySelector('[data-role="share-menu"]')).toBeNull();
   });
 
@@ -588,14 +584,14 @@ describe("share icon and menu", () => {
     expect(root.querySelector('[data-role="share"]')).not.toBeNull();
   });
 
-  it("a rejected copy says Copy failed, try Save, and Save still works", async () => {
+  it("a rejected copy says Copy failed, and a second try still works", async () => {
     share.copy.mockRejectedValueOnce(new DOMException("denied", "NotAllowedError"));
     const root = await pinWith(trendingUpData);
     await pick(root, "copy-wide");
-    expect(root.querySelector('[data-role="share-status"]')!.textContent).toBe("Copy failed, try Save");
+    expect(root.querySelector('[data-role="share-status"]')!.textContent).toBe("Copy failed");
     await vi.advanceTimersByTimeAsync(1800);
-    await pick(root, "save-wide");
-    expect(share.save).toHaveBeenCalledTimes(1);
+    await pick(root, "copy-wide");
+    expect(root.querySelector('[data-role="share-status"]')!.textContent).toBe("Copied");
   });
 
   it("Escape closes the menu first and keeps the card pinned", async () => {
