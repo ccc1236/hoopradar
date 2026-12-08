@@ -70,6 +70,15 @@ describe("prepareShareClone", () => {
     expect(c.querySelector('[data-role="strip"]')).toBeNull();
   });
 
+  it("drops an open axis highlight from the image", () => {
+    const hit = slab.querySelector("circle[data-role='axis-hit']") as SVGElement;
+    hit.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    expect(slab.querySelector("[data-active]")).not.toBeNull(); // the live card shows it
+    const c = prepareShareClone(slab, trendingUpData, "wide", strip);
+    expect(c.querySelector("[data-active]")).toBeNull();
+    expect(c.querySelectorAll("polygon[data-role='window']").length).toBe(3);
+  });
+
   it("re-renders the moves table so counting animations cannot leak into the image", () => {
     slab.querySelector('[data-role="moves"] b')!.textContent = "+3"; // mid count-up
     const c = prepareShareClone(slab, trendingUpData, "wide", strip);

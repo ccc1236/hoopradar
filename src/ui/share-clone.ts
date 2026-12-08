@@ -1,6 +1,7 @@
 import type { SpiderData } from "../shared/spider.js";
 import { SHARE_FOOTNOTE, type ShareLayout } from "../shared/shareText.js";
 import { renderMovesTable } from "./moves-table.js";
+import { renderSpiderChart } from "./spider-chart.js";
 import { logoDataUrl } from "./share-logo.js";
 import { FONT_BODY } from "./radar-fonts.js";
 
@@ -52,6 +53,9 @@ export function prepareShareClone(
   const c = slab.cloneNode(true) as HTMLElement;
   for (const role of CONTROL_ROLES) c.querySelectorAll(`[data-role="${role}"]`).forEach((el) => el.remove());
   c.querySelectorAll(".close").forEach((el) => el.remove());
+
+  // The image shows the footnote, not the axis detail, so no axis stays highlighted.
+  c.querySelector('[data-role="body"]')?.replaceChildren(renderSpiderChart(data));
 
   // Re-render rather than copy: a count-up or drop-in may be mid-way on the live card.
   const table = c.querySelector('[data-role="table"]');

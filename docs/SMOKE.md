@@ -231,7 +231,7 @@ Use four players: one Trending up, one Cooling off, one still out (banner reads 
 4. `Copy tall`: the same card in its portrait layout (verdict, radar, biggest moves, footnote), strip stacked under it.
 5. Pin a player and pick `Copy wide` straight away, during the glide: the pasted image still shows the finished card with final numbers.
 6. Still-out player: the image keeps the `OUT SINCE` banner and the last-played line. Saved-data player: the image keeps `Couldn't update. Showing data from <date>`, and the strip's `As of` is that date.
-7. Open an axis (click a radar label), then copy: the image shows the footnote, not the axis detail.
+7. Open an axis (click a radar label), then copy: the image shows the footnote, not the axis detail, and no axis is highlighted.
 8. A player with no Season data (only if one turns up): the menu offers only `Copy tall`.
 
 ## Known limitations (current build)
