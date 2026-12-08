@@ -221,6 +221,20 @@ Smoke-passes if all 7 steps succeed.
 5. Turn on reduced motion in the OS: pinning and closing switch instantly.
 6. In DevTools, the name and headline use `HoopRadar Barlow Condensed` (Elements, Computed, Rendered Fonts), not a fallback.
 
+## 15. Share card
+
+Use four players: one Trending up, one Cooling off, one still out (banner reads `OUT SINCE <date>`), and one showing saved data (turn on Offline in DevTools, click Refresh, then pin).
+
+1. Hover a player: no share icon on the preview. Pin him: a share icon appears in the name plate, left of the close button.
+2. Click the icon: a menu lists `Copy wide`, `Copy tall`, `Save wide`, `Save tall`. Press Escape: only the menu closes; the card stays pinned. Click elsewhere on the card: the menu closes, the card stays pinned.
+3. `Copy wide`, then paste into a chat or X: the image is the pinned landscape card, Barlow fonts (condensed name and verdict), radar centred, final bar numbers, no close button or share icon. Under it: the logo and `hoopradar.app`, and `<season> · <Per mode> · As of <date>` over `Data: nba.com. Not affiliated with Yahoo or the NBA`. The plate briefly reads `Copied`.
+4. `Copy tall`: the same card in its portrait layout (verdict, radar, biggest moves, footnote), strip stacked under it.
+5. `Save wide` and `Save tall`: files named `hoopradar-<player>-<yyyy-mm-dd>-wide.png` / `-tall.png` download, matching steps 3 and 4. The plate briefly reads `Saved`.
+6. Pin a player and pick `Copy wide` straight away, during the glide: the pasted image still shows the finished card with final numbers.
+7. Still-out player: the image keeps the `OUT SINCE` banner and the last-played line. Saved-data player: the image keeps `Couldn't update. Showing data from <date>`, and the strip's `As of` is that date.
+8. Open an axis (click a radar label), then copy: the image shows the footnote, not the axis detail.
+9. A player with no Season data (only if one turns up): the menu offers only the tall actions.
+
 ## Known limitations (current build)
 
 - **eFG% / TS% / USG% are not sortable.** Clicking those headers does nothing. Sort applies only to Yahoo's native columns. Deferred indefinitely; see `docs/ROADMAP.md`.

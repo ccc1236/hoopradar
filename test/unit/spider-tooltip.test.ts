@@ -497,3 +497,131 @@ describe("spider tooltip controller", () => {
     }
   });
 });
+
+describe("share icon and menu", () => {
+  let send: ReturnType<typeof vi.fn<[GetSpiderDataRequest], Promise<GetSpiderDataResponse>>>;
+  let share: {
+    render: ReturnType<typeof vi.fn<[HTMLElement], Promise<Blob>>>;
+    copy: ReturnType<typeof vi.fn<[Promise<Blob>], Promise<void>>>;
+    save: ReturnType<typeof vi.fn<[Blob, string], void>>;
+  };
+  let controller: ReturnType<typeof createSpiderTooltipController>;
+  let row: ReturnType<typeof makeRow>;
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    document.body.innerHTML = "";
+    Object.defineProperty(window, "innerWidth", { value: 1400, configurable: true });
+    row = makeRow("5583");
+    document.body.appendChild(row.table);
+    send = vi.fn().mockResolvedValue({ type: "getSpiderDataResponse", ok: true, data: trendingUpData });
+    share = {
+      render: vi.fn(async (_c: HTMLElement) => new Blob(["png"])),
+      copy: vi.fn(async (b: Promise<Blob>) => { await b; }),
+      save: vi.fn((_b: Blob, _f: string) => {}),
+    };
+    controller = createSpiderTooltipController({ table: row.table, send, getPerMode: () => "PerGame", getWindow: () => "Last5", share });
+  });
+  afterEach(() => {
+    controller.teardown();
+    vi.useRealTimers();
+    Object.defineProperty(window, "innerWidth", { value: 1024, configurable: true });
+    document.body.innerHTML = "";
+  });
+
+  async function openWith(data: SpiderData): Promise<ShadowRoot> {
+    send.mockResolvedValue({ type: "getSpiderDataResponse", ok: true, data });
+    row.anchor.dispatchEvent(new MouseEvent("mouseover", { bubbles: true }));
+    await vi.advanceTimersByTimeAsync(300);
+    return document.querySelector(".hoopradar-spider-host")!.shadowRoot!;
+  }
+  async function pinWith(data: SpiderData): Promise<ShadowRoot> {
+    send.mockResolvedValue({ type: "getSpiderDataResponse", ok: true, data });
+    row.anchor.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+    await vi.advanceTimersByTimeAsync(0);
+    return document.querySelector(".hoopradar-spider-host")!.shadowRoot!;
+  }
+  function menuLabels(root: ShadowRoot): string[] {
+    return [...root.querySelectorAll('[data-role="share-menu"] button')].map((b) => b.textContent ?? "");
+  }
+  async function pick(root: ShadowRoot, action: string): Promise<void> {
+    (root.querySelector('[data-role="share"]') as HTMLElement).click();
+    (root.querySelector(`[data-action="${action}"]`) as HTMLElement).click();
+    await vi.advanceTimersByTimeAsync(0);
+  }
+
+  it("no share icon on a hover preview", async () => {
+    const root = await openWith(trendingUpData);
+    expect(root.querySelector('[data-role="share"]')).toBeNull();
+  });
+
+  it("a pinned card with data has a share icon whose menu lists four actions", async () => {
+    const root = await pinWith(trendingUpData);
+    (root.querySelector('[data-role="share"]') as HTMLElement).click();
+    expect(menuLabels(root)).toEqual(["Copy wide", "Copy tall", "Save wide", "Save tall"]);
+  });
+
+  it("a card with nothing to compare offers only the tall actions", async () => {
+    const root = await pinWith({ ...trendingUpData, windows: { ...trendingUpData.windows, season: null } });
+    (root.querySelector('[data-role="share"]') as HTMLElement).click();
+    expect(menuLabels(root)).toEqual(["Copy tall", "Save tall"]);
+  });
+
+  it("Save tall saves a portrait clone under the right filename and says Saved", async () => {
+    const root = await pinWith(trendingUpData);
+    await pick(root, "save-tall");
+    const clone = share.render.mock.calls[0]![0] as HTMLElement;
+    expect(clone.classList.contains("portrait")).toBe(true);
+    expect(share.save).toHaveBeenCalledWith(expect.any(Blob), expect.stringMatching(/^hoopradar-jalen-johnson-\d{4}-\d{2}-\d{2}-tall\.png$/));
+    expect(root.querySelector('[data-role="share-status"]')!.textContent).toBe("Saved");
+    expect(root.querySelector('[data-role="share-menu"]')).toBeNull();
+  });
+
+  it("Copy wide copies a landscape clone and says Copied", async () => {
+    const root = await pinWith(trendingUpData);
+    await pick(root, "copy-wide");
+    expect((share.render.mock.calls[0]![0] as HTMLElement).classList.contains("landscape")).toBe(true);
+    expect(share.copy).toHaveBeenCalledTimes(1);
+    expect(root.querySelector('[data-role="share-status"]')!.textContent).toBe("Copied");
+    await vi.advanceTimersByTimeAsync(1800);
+    expect(root.querySelector('[data-role="share-status"]')).toBeNull();
+    expect(root.querySelector('[data-role="share"]')).not.toBeNull();
+  });
+
+  it("a rejected copy says Copy failed, try Save, and Save still works", async () => {
+    share.copy.mockRejectedValueOnce(new DOMException("denied", "NotAllowedError"));
+    const root = await pinWith(trendingUpData);
+    await pick(root, "copy-wide");
+    expect(root.querySelector('[data-role="share-status"]')!.textContent).toBe("Copy failed, try Save");
+    await vi.advanceTimersByTimeAsync(1800);
+    await pick(root, "save-wide");
+    expect(share.save).toHaveBeenCalledTimes(1);
+  });
+
+  it("Escape closes the menu first and keeps the card pinned", async () => {
+    const root = await pinWith(trendingUpData);
+    (root.querySelector('[data-role="share"]') as HTMLElement).click();
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    expect(root.querySelector('[data-role="share-menu"]')).toBeNull();
+    expect(document.querySelector(".hoopradar-spider-host")).not.toBeNull();
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    expect(document.querySelector(".hoopradar-spider-host")).toBeNull();
+  });
+
+  it("a click outside the menu but inside the card closes the menu without unpinning", async () => {
+    const root = await pinWith(trendingUpData);
+    (root.querySelector('[data-role="share"]') as HTMLElement).click();
+    (root.querySelector('[data-role="verdict"]') as HTMLElement).click();
+    expect(root.querySelector('[data-role="share-menu"]')).toBeNull();
+    expect(document.querySelector(".hoopradar-spider-host")).not.toBeNull();
+  });
+
+  it("the share icon goes when a refetch fails", async () => {
+    const root = await pinWith(trendingUpData);
+    expect(root.querySelector('[data-role="share"]')).not.toBeNull();
+    send.mockRejectedValueOnce(new Error("offline"));
+    controller.onPerModeChange();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(root.querySelector('[data-role="share"]')).toBeNull();
+  });
+});

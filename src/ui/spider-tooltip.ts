@@ -6,7 +6,11 @@ import { dropInRows, fadeOutAndRemove, glideToPinned } from "./radar-glide.js";
 import { SPIDER_AXES, formatAxisValue } from "../shared/spiderAxes.js";
 import { lastPlayedText } from "../shared/lastPlayed.js";
 import { updatedText } from "../pages/statusText.js";
-import { computeVerdict } from "../shared/verdict.js";
+import { computeVerdict, movesFor } from "../shared/verdict.js";
+import { shareAsOf, shareFilename, shareStripText, type ShareLayout } from "../shared/shareText.js";
+import { prepareShareClone } from "./share-clone.js";
+import { renderSharePng } from "./share-render.js";
+import { copyPng, savePng } from "./share-actions.js";
 import { yahooPosition } from "../content/yahoo.js";
 import type {
   GetSpiderDataRequest,
@@ -21,6 +25,14 @@ const HOST_CLASS = "hoopradar-spider-host";
 const HINT_TEXT = "Click the name to pin and see the biggest moves";
 const FOOTNOTE_TEXT = "Bar and number: change in league percentile. TO counts as better when lower. Click an axis for its rank.";
 const STRIP_EMPTY_TEXT = "Click an axis to see rank and league average.";
+const SHARE_STATUS_MS = 1800;
+const SHARE_ICON = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7 9l5-5 5 5M5 14v5h14v-5"/></svg>';
+const SHARE_ACTIONS: ReadonlyArray<{ action: string; label: string; kind: "copy" | "save"; layout: ShareLayout }> = [
+  { action: "copy-wide", label: "Copy wide", kind: "copy", layout: "wide" },
+  { action: "copy-tall", label: "Copy tall", kind: "copy", layout: "tall" },
+  { action: "save-wide", label: "Save wide", kind: "save", layout: "wide" },
+  { action: "save-tall", label: "Save tall", kind: "save", layout: "tall" },
+];
 
 /** Sage slab look (see the 2026-12-05 radar card design). */
 export const RADAR_STYLES = `
@@ -37,6 +49,14 @@ export const RADAR_STYLES = `
   .name { font: 800 27px/1 ${FONT_DISPLAY}; margin-top: 3px; letter-spacing: -.005em; }
   .last-played { color: #f0c35a; font-size: 11px; margin-top: 4px; }
   .close { position: absolute; top: 6px; right: 10px; background: none; border: none; color: #a9b4ad; font-size: 18px; line-height: 1; cursor: pointer; padding: 2px; }
+  .share { position: absolute; top: 7px; right: 34px; background: none; border: none; color: #a9b4ad; line-height: 0; cursor: pointer; padding: 3px; }
+  .share:hover, .close:hover { color: #edf0ea; }
+  .share-status { position: absolute; top: 9px; right: 36px; font-size: 10px; font-weight: 700; letter-spacing: .06em; color: #f0c35a; white-space: nowrap; }
+  .share-menu { position: absolute; top: 30px; right: 26px; z-index: 2; min-width: 120px; padding: 4px 0; border-radius: 8px;
+    background: #f6f8f3; border: 1px solid #d2d9ce; box-shadow: 0 8px 20px rgba(30,40,35,.25); }
+  .share-menu button { display: block; width: 100%; padding: 7px 14px; border: none; background: none; text-align: left;
+    font: 600 12.5px/1.2 ${FONT_BODY}; color: #2c3631; cursor: pointer; }
+  .share-menu button:hover { background: #e6e9e4; }
   .card { border: 4px solid #3b6ea8; border-radius: 10px; overflow: hidden; background: #f6f8f3;
     display: grid; grid-template-columns: 1fr; grid-template-areas: "verdict" "window"; }
   .pinned.portrait .card { grid-template-areas: "verdict" "window" "table" "foot"; }
@@ -115,6 +135,12 @@ export interface SpiderTooltipDeps {
    * tooltip stays pinned (e.g. the filter bar's dropdowns).
    */
   safeAreas?: readonly Element[];
+  /** Share image plumbing; tests inject fakes. */
+  share?: {
+    render: (clone: HTMLElement) => Promise<Blob>;
+    copy: (blob: Promise<Blob>) => Promise<void>;
+    save: (blob: Blob, filename: string) => void;
+  };
 }
 
 export interface SpiderTooltipHandle {
@@ -140,6 +166,9 @@ export function createSpiderTooltipController(deps: SpiderTooltipDeps): SpiderTo
   let hoveredAnchor: HTMLAnchorElement | null = null;
   let activeAxisKey: SpiderStatKey | null = null;
   let currentData: SpiderData | null = null;
+  let renderedAt = 0;
+  let shareStatusTimer: ReturnType<typeof setTimeout> | null = null;
+  const share = deps.share ?? { render: renderSharePng, copy: copyPng, save: savePng };
 
   function dismiss(): void {
     if (openCard) {
@@ -152,6 +181,96 @@ export function createSpiderTooltipController(deps: SpiderTooltipDeps): SpiderTo
     }
     activeAxisKey = null;
     currentData = null;
+    if (shareStatusTimer !== null) { clearTimeout(shareStatusTimer); shareStatusTimer = null; }
+  }
+
+  /** Share icon in the plate, on a pinned card with data only (spec). */
+  function addShareIcon(): void {
+    if (!openCard?.pinned || !currentData || q('[data-role="share"]')) return;
+    const plate = q('[data-role="plate"]');
+    if (!plate) return;
+    const btn = document.createElement("button");
+    btn.className = "share";
+    btn.dataset["role"] = "share";
+    btn.setAttribute("aria-label", "Share image");
+    btn.innerHTML = SHARE_ICON;
+    btn.addEventListener("click", toggleShareMenu);
+    plate.insertBefore(btn, q('[data-role="close"]'));
+  }
+
+  function removeShare(): void {
+    for (const role of ["share", "share-menu", "share-status"]) q(`[data-role="${role}"]`)?.remove();
+  }
+
+  function closeShareMenu(): boolean {
+    const menu = q('[data-role="share-menu"]');
+    menu?.remove();
+    return menu !== null;
+  }
+
+  function toggleShareMenu(): void {
+    if (closeShareMenu() || !currentData) return;
+    const plate = q('[data-role="plate"]');
+    if (!plate) return;
+    // Nothing to compare means no wide layout, so only the tall actions.
+    const wideOk = movesFor(currentData) !== null;
+    const menu = document.createElement("div");
+    menu.className = "share-menu";
+    menu.dataset["role"] = "share-menu";
+    for (const a of SHARE_ACTIONS) {
+      if (a.layout === "wide" && !wideOk) continue;
+      const item = document.createElement("button");
+      item.dataset["action"] = a.action;
+      item.textContent = a.label;
+      item.addEventListener("click", () => {
+        closeShareMenu();
+        void runShare(a.kind, a.layout);
+      });
+      menu.appendChild(item);
+    }
+    plate.appendChild(menu);
+  }
+
+  function showShareStatus(text: string): void {
+    const btn = q('[data-role="share"]');
+    const plate = q('[data-role="plate"]');
+    if (!btn || !plate) return;
+    q('[data-role="share-status"]')?.remove();
+    btn.hidden = true;
+    const status = document.createElement("span");
+    status.className = "share-status";
+    status.dataset["role"] = "share-status";
+    status.textContent = text;
+    plate.appendChild(status);
+    if (shareStatusTimer !== null) clearTimeout(shareStatusTimer);
+    shareStatusTimer = setTimeout(() => {
+      shareStatusTimer = null;
+      status.remove();
+      btn.hidden = false;
+    }, SHARE_STATUS_MS);
+  }
+
+  async function runShare(kind: "copy" | "save", layout: ShareLayout): Promise<void> {
+    const slab = q(".slab");
+    const data = currentData;
+    const card = openCard;
+    if (!slab || !data || !card) return;
+    const asOf = shareAsOf(data, renderedAt);
+    const clone = prepareShareClone(slab, data, layout, shareStripText(data.perMode, asOf));
+    const blob = share.render(clone);
+    let text: string;
+    if (kind === "copy") {
+      try { await share.copy(blob); text = "Copied"; } catch { text = "Copy failed, try Save"; }
+    } else {
+      try { share.save(await blob, shareFilename(data.name, asOf, layout)); text = "Saved"; } catch { text = "Save failed"; }
+    }
+    if (openCard === card) showShareStatus(text);
+  }
+
+  function onShadowClick(e: Event): void {
+    const t = e.target as Element | null;
+    if (t?.closest('[data-role="share-menu"], [data-role="share"]')) return;
+    closeShareMenu();
   }
 
   function anchorFromEvent(e: Event): HTMLAnchorElement | null {
@@ -207,6 +326,7 @@ export function createSpiderTooltipController(deps: SpiderTooltipDeps): SpiderTo
     const body = root.querySelector('[data-role="body"]') as HTMLElement;
     body.appendChild(renderSpiderChart(null));
     body.addEventListener("click", onAxisClick);
+    root.addEventListener("click", onShadowClick);
 
     openCard = { host, yahooId: anchor.getAttribute("data-ys-playerid")!, pinned: false, portraitLeft: window.scrollX + r.left, position: yahooPosition(anchor.closest("tr") ?? anchor) };
     if (pin) applyPinned();
@@ -250,6 +370,7 @@ export function createSpiderTooltipController(deps: SpiderTooltipDeps): SpiderTo
     slab.classList.add("pinned", placement.layout);
     openCard.host.style.left = `${window.scrollX + placement.left}px`;
     if (currentData) renderTable();
+    addShareIcon();
   }
 
   async function fetchAndRender(): Promise<void> {
@@ -306,6 +427,8 @@ export function createSpiderTooltipController(deps: SpiderTooltipDeps): SpiderTo
     }
     renderTable();
     renderStrip();
+    renderedAt = Date.now();
+    addShareIcon();
     if (openCard.pinned) dropInRows(root, 0);
   }
 
@@ -371,8 +494,9 @@ export function createSpiderTooltipController(deps: SpiderTooltipDeps): SpiderTo
     body.replaceChildren(msg);
     const verdict = root.querySelector('[data-role="verdict"]') as HTMLElement | null;
     if (verdict) verdict.hidden = true;
-    // No stats: no pin hint, no table or footnote, and a pinned card stays portrait.
+    // No stats: no pin hint, no table or footnote, no share, and a pinned card stays portrait.
     currentData = null;
+    removeShare();
     root.querySelector('[data-role="hint"]')?.remove();
     root.querySelector('[data-role="table"]')?.replaceChildren();
     const foot = root.querySelector('[data-role="foot"]') as HTMLElement | null;
@@ -485,6 +609,7 @@ export function createSpiderTooltipController(deps: SpiderTooltipDeps): SpiderTo
     mount(a, true);
   }
   function onKeyDown(e: KeyboardEvent): void {
+    if (e.key === "Escape" && closeShareMenu()) return;
     if (e.key === "Escape" && openCard?.pinned) dismiss();
   }
   function onDocClick(e: Event): void {
