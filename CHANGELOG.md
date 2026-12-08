@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.2.14 - 2026-12-08
+
+Share the radar card.
+
+- A share icon on the pinned radar card copies the card as an image, ready to paste into X, Discord or your league chat. Pick **Copy wide** (the card's landscape layout) or **Copy tall** (its portrait layout).
+- The image is the card exactly as you see it, with final numbers, and a slim strip underneath: `hoopradar.app`, the season, Per mode and the date of the data, and a note that the data comes from nba.com and HoopRadar is not affiliated with Yahoo or the NBA.
+- No league, team or manager names appear on the image.
+- There is no Save option: Yahoo's pages block downloads from extensions. Paste the image anywhere and save it from there if you want a file.
+
 ## v0.2.13 - 2026-12-08
 
 - HoopRadar now works on the Players page after a name search. Searching (or clearing the search) took you to Yahoo's search results page, where the columns and hover card did not appear until you left the page and came back.
