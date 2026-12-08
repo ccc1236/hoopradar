@@ -25,6 +25,7 @@ export default defineConfig({
       ["test/unit/radar-fonts.test.ts", "jsdom"],
       ["test/unit/moves-table.test.ts", "jsdom"],
       ["test/unit/radar-glide.test.ts", "jsdom"],
+      ["test/unit/share-*.test.ts", "jsdom"],
     ],
   },
 });

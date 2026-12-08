@@ -23,7 +23,7 @@ const FOOTNOTE_TEXT = "Bar and number: change in league percentile. TO counts as
 const STRIP_EMPTY_TEXT = "Click an axis to see rank and league average.";
 
 /** Sage slab look (see the 2026-12-05 radar card design). */
-const STYLES = `
+export const RADAR_STYLES = `
   :host { position: absolute; z-index: 2147483600; text-align: left; }
   .slab {
     position: relative; width: ${PORTRAIT_WIDTH}px; box-sizing: border-box; padding: 10px; border-radius: 16px;
@@ -181,7 +181,7 @@ export function createSpiderTooltipController(deps: SpiderTooltipDeps): SpiderTo
     host.style.top  = `${window.scrollY + r.bottom + 6}px`;
     const root = host.attachShadow({ mode: "open" });
     root.innerHTML = `
-      <style>${STYLES}</style>
+      <style>${RADAR_STYLES}</style>
       <div class="slab">
         <div class="plate" data-role="plate">
           <div class="sub" data-role="sub"></div>
