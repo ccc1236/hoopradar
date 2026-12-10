@@ -26,8 +26,19 @@ export function yahooCounts(p: { slot: string; status: string | null }): boolean
   return !NEVER_START.has(p.slot) && p.status !== "O";
 }
 
-/** A note when our games-left count disagrees with Yahoo's "Remaining", or null. */
+/**
+ * A note when our games-left count disagrees with Yahoo's "Remaining", or null.
+ * Yahoo follows today's lineup as set, so ours being higher means a benched
+ * player with a game still fits an active slot. Ours being lower is a real
+ * schedule disagreement.
+ */
 export function checksumNote(teamName: string, ours: number, yahoo: number | null): string | null {
   if (yahoo === null || ours === yahoo) return null;
+  if (ours > yahoo) {
+    const n = ours - yahoo;
+    return n === 1
+      ? `${teamName}: 1 more game if a benched player is moved in`
+      : `${teamName}: ${n} more games if benched players are moved in`;
+  }
   return `${teamName} games left: ours ${ours}, Yahoo ${yahoo}`;
 }
