@@ -54,7 +54,7 @@ interface SideBuild {
   side: SimSide;
   /** Games the forecast plays: starts after the daily slot fill. */
   gamesLeft: number;
-  /** Games left by Yahoo's rule, for the check against "Remaining". */
+  /** Games left by Yahoo's rule (whole roster but IL, removed and Out, capped by the daily slots), for the check against "Remaining". */
   yahooGamesLeft: number;
   withoutData: number;
 }
@@ -64,11 +64,11 @@ const MIN_AT = GAME_FIELDS.indexOf("MIN");
 function buildSide(team: MatchupTeam, page: MatchupPage, inputs: GetMatchupInputsResponse["players"]): SideBuild {
   const { totals } = totalsFromPage(page.categories, team.totals);
   const candidates: (LineupCandidate & { games: number[][] })[] = [];
-  let yahooGamesLeft = 0;
+  const yahooCandidates: LineupCandidate[] = [];
   let withoutData = 0;
   for (const p of team.players) {
     const data = inputs[p.yahooId];
-    if (data && yahooCounts(p)) yahooGamesLeft += data.dates.length;
+    if (data && yahooCounts(p)) yahooCandidates.push({ id: p.yahooId, positions: p.positions, dates: data.dates, value: 0 });
     if (!canStart(p, data?.lastPlayedOld ?? false)) continue;
     if (!data || data.games.length === 0) {
       if (!data || data.dates.length > 0) withoutData++;
@@ -79,6 +79,8 @@ function buildSide(team: MatchupTeam, page: MatchupPage, inputs: GetMatchupInput
     candidates.push({ id: p.yahooId, positions: p.positions, dates: data.dates, value, games: data.games });
   }
   const starts = planStarts(candidates, team.slots);
+  // Yahoo's Remaining is the games that fit the daily slots, so the check applies the same cap.
+  const yahooGamesLeft = Object.values(planStarts(yahooCandidates, team.slots)).reduce((t, n) => t + n, 0);
   const players = candidates.map((c) => ({ games: c.games, gamesLeft: starts[c.id] ?? 0 }));
   const gamesLeft = players.reduce((t, p) => t + p.gamesLeft, 0);
   return { side: { totals, players }, gamesLeft, yahooGamesLeft, withoutData };
