@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.3.0 - 2026-12-10
+
+Matchup forecast.
+
+- On Yahoo's Matchups page, a HoopRadar panel above the team totals shows your chance to win each scoring category (green safe, amber swing, red lost) and your chance to win, draw or lose the week, with the most likely final score.
+- The odds come from replaying each player's last 10 games over the games he has left this week, 10,000 times. Hover the headline to see how many games each side has left.
+- Bench players count: each remaining day, the players with a game fill your active slots by position. Out, IL and long-absent players don't play.
+- Works with every Yahoo category nba.com data can compute (24 of 28). Games Started, Technical Fouls, Ejections and Flagrant Fouls show `-`, and the week odds are left out in leagues that score them.
+- Shows on the Live and Totals tabs, not on single-day tabs or finished weeks.
+- One small extra nba.com request a day, for the NBA schedule.
+
 ## v0.2.14 - 2026-12-08
 
 Share the radar card.
