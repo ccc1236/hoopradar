@@ -79,11 +79,14 @@ describe("createMatchupPanel", () => {
   });
 
   it("each team's games-left note sits on one line: yours at the left, theirs at the right edge", () => {
-    const { text, host } = mount(view({ teamNotes: ["Team A: 1 more game if a benched player is moved in", "Team B: 2 more games if benched players are moved in"] }));
-    expect(text('[data-role="team-note-left"]')).toBe("Team A: 1 more game if a benched player is moved in");
-    expect(text('[data-role="team-note-right"]')).toBe("Team B: 2 more games if benched players are moved in");
+    const { text, host } = mount(view({ teamNotes: ["Team A: 1 more game if a benched player is started", "Team B: 2 more games if benched players are started"] }));
+    expect(text('[data-role="team-note-left"]')).toBe("Team A: 1 more game if a benched player is started");
+    expect(text('[data-role="team-note-right"]')).toBe("Team B: 2 more games if benched players are started");
     const row = host.shadowRoot!.querySelector('[data-role="team-note-left"]')!.parentElement!;
     expect(row).toBe(host.shadowRoot!.querySelector('[data-role="team-note-right"]')!.parentElement);
+    // At the top inside the card, above the headline and bar.
+    expect(row.parentElement!.classList.contains("slab")).toBe(true);
+    expect(row.parentElement!.firstElementChild).toBe(row);
   });
 
   it("only the opponent's note still lands at the right edge", () => {

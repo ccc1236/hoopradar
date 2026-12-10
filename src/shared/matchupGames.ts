@@ -37,8 +37,8 @@ export function checksumNote(teamName: string, ours: number, yahoo: number | nul
   if (ours > yahoo) {
     const n = ours - yahoo;
     return n === 1
-      ? `${teamName}: 1 more game if a benched player is moved in`
-      : `${teamName}: ${n} more games if benched players are moved in`;
+      ? `${teamName}: 1 more game if a benched player is started`
+      : `${teamName}: ${n} more games if benched players are started`;
   }
   return `${teamName} games left: ours ${ours}, Yahoo ${yahoo}`;
 }

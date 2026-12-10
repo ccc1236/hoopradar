@@ -52,7 +52,7 @@ const STYLES = `
   .chip[data-tone="lost"] { background: #f6dedb; } .chip[data-tone="lost"] .p { color: #b8473d; }
   .chip[data-tone="swing"] { background: #f7ecc9; } .chip[data-tone="swing"] .p { color: #8a6a12; }
   .chip[data-tone="none"] { background: #e3e7e0; } .chip[data-tone="none"] .p { color: #8a948e; }
-  .team-notes { margin-top: 5px; font-size: 12px; font-weight: 600; color: #1f2622; display: flex; justify-content: space-between; gap: 16px; }
+  .team-notes { margin: 0 4px 6px; font-size: 12px; font-weight: 600; color: #1f2622; display: flex; justify-content: space-between; gap: 16px; }
   .team-notes .right { text-align: right; }
   .notes { margin-top: 5px; font-size: 12px; font-weight: 600; color: #1f2622; display: flex; flex-direction: column; gap: 2px; }
   .unavailable { padding: 4px 6px; font-size: 12.5px; font-weight: 600; color: #4c5752; }
@@ -155,7 +155,8 @@ export function createMatchupPanel(view: PanelView): HTMLDivElement {
   if (view.teamNotes.some((n) => n !== null)) {
     const row = el("div", "team-notes");
     row.append(el("span", "left", view.teamNotes[0] ?? "", "team-note-left"), el("span", "right", view.teamNotes[1] ?? "", "team-note-right"));
-    slab.append(row);
+    // At the top inside the card, under Yahoo's Remaining bar (owner's pick, 2026-12-10).
+    slab.insertBefore(row, slab.firstChild);
   }
   if (view.notes.length > 0) {
     const notes = el("div", "notes");

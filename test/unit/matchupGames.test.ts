@@ -59,8 +59,8 @@ describe("checksumNote", () => {
     expect(checksumNote("Team A", 19, 20)).toBe("Team A games left: ours 19, Yahoo 20");
   });
 
-  it("when ours is higher, a benched player with a game could still be moved in", () => {
-    expect(checksumNote("Team A", 19, 18)).toBe("Team A: 1 more game if a benched player is moved in");
-    expect(checksumNote("Team A", 21, 18)).toBe("Team A: 3 more games if benched players are moved in");
+  it("when ours is higher, a benched player with a game could still be started", () => {
+    expect(checksumNote("Team A", 19, 18)).toBe("Team A: 1 more game if a benched player is started");
+    expect(checksumNote("Team A", 21, 18)).toBe("Team A: 3 more games if benched players are started");
   });
 });

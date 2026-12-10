@@ -245,7 +245,7 @@ Use a head-to-head categories league, mid-week, on your own matchup.
 5. Hover `Win <p>%`: `Each player's L10 games replayed 10,000 times · <yours> vs <theirs> games left`.
 6. Games-left check: the hover counts starts after each day's lineup fill (bench players included). Yahoo's `Remaining` counts the games that fit the daily slots (whole roster but IL and Out players), so the note `<team> games left: ours <n>, Yahoo <m>` should not appear. If it does, our schedule disagrees with Yahoo's: note which team and day.
 6b. A team with more players than active slots on some days: no note, and the hover count matches Yahoo's `Remaining`.
-6c. Bench a player who has a game today and would fit an active slot: the note reads `<team>: 1 more game if a benched player is moved in`.
+6c. Bench a player who has a game today and would fit an active slot: the note at the top of the panel reads `<team>: 1 more game if a benched player is started`.
 7. The opponent's players appear without ever visiting the Players page (they are matched to nba.com on first open).
 8. A league with an unsupported category (Games Started, Technical Fouls, Ejections, Flagrant Fouls): that chip shows `-` and the bar is replaced by `Week odds unavailable: <label> not supported`. A league using an extra supported category (3PA, 3PT%, OREB, DREB, PF, DD, TD, MIN, GP, times fouled out) shows a % for it; if it shows `-`, Yahoo's header name differs from the settings screen.
 9. Last week's matchup (finished): no panel.
