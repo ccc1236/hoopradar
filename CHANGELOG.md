@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.3.1 - 2026-12-10
+
+- The matchup forecast's games-left check no longer reports a false mismatch for a team with more players than active slots on a game day. Yahoo's `Remaining` only counts the games that fit each day's lineup, and the check now does the same. The forecast itself was already right.
+
 ## v0.3.0 - 2026-12-10
 
 Matchup forecast.
