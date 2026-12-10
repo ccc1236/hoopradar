@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.3.6 - 2026-12-10
+
+- The two games-left notes under the matchup forecast now share one line, like Yahoo's Remaining bar above them: yours on the left, your opponent's at the right edge. The panel is shorter again.
+
 ## v0.3.5 - 2026-12-10
 
 - The notes under the matchup forecast's category chips are darker and a little larger, so they're easier to read.
