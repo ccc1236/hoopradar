@@ -2,7 +2,7 @@
 
 ## v0.3.2 - 2026-12-10
 
-- When the matchup forecast counts more games than Yahoo's `Remaining`, the note now says why: you have a benched player with a game who would fit an active slot, for example `PnR Syndicate: 1 more game if a benched player is moved in`. Yahoo counts today's lineup as it is set; the forecast assumes you'll make the move.
+- When the matchup forecast counts more games than Yahoo's `Remaining`, the note now says why: you have a benched player with a game who would fit an active slot, for example `Team A: 1 more game if a benched player is moved in`. Yahoo counts today's lineup as it is set; the forecast assumes you'll make the move.
 
 ## v0.3.1 - 2026-12-10
 
