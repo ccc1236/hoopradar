@@ -83,6 +83,8 @@ The owner was explicit that games left must be **per player**: two remaining Cad
 
 ### The schedule
 
+> **Amendment (2026-12-10, owner's decision):** a check found `cdn.nba.com`'s schedule file returns 403 "Access Denied" to both curl and a normal browser tab. The plan tries it first from the extension with nba.com-style headers (option A). If that also fails, the schedule comes from the stats site's `scheduleleaguev2` endpoint through the existing request path (option B): one extra small stats request per day, accepted by the owner as the fallback. Reading Yahoo's day tabs (option C) was rejected as the most fragile.
+
 - One new request: nba.com's season schedule (`scheduleLeagueV2.json` on nba.com's CDN), fetched by the service worker, cached for 24 hours so postponements are picked up. *(Source to be verified in the first build task: it must load from the extension without the stats API's bot blocking. If it does not, fall back to reading each day's tab on the Matchups page and say so in the plan.)*
 
 ### The simulation
