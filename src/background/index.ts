@@ -34,7 +34,7 @@ import { buildSpiderData } from "./spiderService.js";
 import { buildShadingPayload } from "./shadingBaseline.js";
 import { fetchPlayerGameLogs } from "./nbaGameLogs.js";
 import { createOwnWindowsStore, type OwnWindowsResult } from "./ownWindowsStore.js";
-import { createScheduleStore, scheduleUrl } from "./nbaSchedule.js";
+import { createScheduleStore, fetchScheduleJson, scheduleUrl } from "./nbaSchedule.js";
 import { buildMatchupInputs } from "./matchupService.js";
 import { log } from "../shared/logger.js";
 
@@ -51,13 +51,7 @@ const ownWindows = createOwnWindowsStore({
 const schedule = createScheduleStore({
   cache,
   url: scheduleUrl,
-  fetchJson: (url) =>
-    throttle.run(async () => {
-      const res = await fetch(url, { signal: AbortSignal.timeout(30_000) });
-      if (res.status === 403 || res.status === 429) throw new RateLimitedError();
-      if (!res.ok) throw new UpstreamUnavailableError(res.status);
-      return res.json();
-    }),
+  fetchJson: (url) => throttle.run(() => fetchScheduleJson(url)),
 });
 
 const cacheKey = (req: GetPlayerStatsRequest, measure: "Base" | "Advanced", season: string): string =>

@@ -1,4 +1,5 @@
 import type { ScheduledGame } from "../shared/matchup.js";
+import { RateLimitedError, UpstreamUnavailableError } from "./nbaClient.js";
 
 export type { ScheduledGame };
 
@@ -9,6 +10,28 @@ export type { ScheduledGame };
  */
 export const scheduleUrl = (season: string): string =>
   `https://stats.nba.com/stats/scheduleleaguev2?LeagueID=00&Season=${encodeURIComponent(season)}`;
+
+/**
+ * One schedule request. Like the other nba.com requests, no network or a server
+ * error is an outage (UpstreamUnavailableError) and 403 or 429 is a block
+ * (RateLimitedError), so the handler reports it plainly instead of as an
+ * unknown error.
+ */
+export async function fetchScheduleJson(url: string, fetchImpl: typeof fetch = fetch): Promise<unknown> {
+  let res: Response;
+  try {
+    res = await fetchImpl(url, { signal: AbortSignal.timeout(30_000) });
+  } catch {
+    throw new UpstreamUnavailableError(0);
+  }
+  if (res.status === 403 || res.status === 429) throw new RateLimitedError();
+  if (!res.ok) throw new UpstreamUnavailableError(res.status);
+  try {
+    return await res.json();
+  } catch {
+    throw new UpstreamUnavailableError(res.status);
+  }
+}
 
 const FRESH_MS = 24 * 60 * 60 * 1000;
 /** Saved copies have no age limit; freshness is judged here from fetchedAt. */

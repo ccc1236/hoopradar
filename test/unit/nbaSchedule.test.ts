@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
-import { createScheduleStore, parseSchedule, scheduleUrl } from "../../src/background/nbaSchedule.js";
+import { createScheduleStore, fetchScheduleJson, parseSchedule, scheduleUrl } from "../../src/background/nbaSchedule.js";
+import { RateLimitedError, UpstreamUnavailableError } from "../../src/background/nbaClient.js";
 
 const sample: unknown = JSON.parse(readFileSync("test/fixtures/nba/schedule-sample.json", "utf8"));
 const HOUR = 60 * 60 * 1000;
@@ -80,5 +81,23 @@ describe("createScheduleStore", () => {
     const store = createScheduleStore({ cache: memCache(), fetchJson, url: scheduleUrl });
     await store.getGames("2026-27");
     expect(fetchJson).toHaveBeenCalledWith("https://stats.nba.com/stats/scheduleleaguev2?LeagueID=00&Season=2026-27");
+  });
+});
+
+describe("fetchScheduleJson", () => {
+  const res = (status: number, body: unknown = {}) => ({ ok: status >= 200 && status < 300, status, json: async () => body }) as unknown as Response;
+
+  it("returns the JSON body", async () => {
+    expect(await fetchScheduleJson("u", async () => res(200, { a: 1 }))).toEqual({ a: 1 });
+  });
+
+  it("no network is an nba.com outage, not an unknown error", async () => {
+    await expect(fetchScheduleJson("u", async () => { throw new TypeError("Failed to fetch"); })).rejects.toBeInstanceOf(UpstreamUnavailableError);
+  });
+
+  it("403 and 429 are a block; other failures an outage", async () => {
+    await expect(fetchScheduleJson("u", async () => res(403))).rejects.toBeInstanceOf(RateLimitedError);
+    await expect(fetchScheduleJson("u", async () => res(429))).rejects.toBeInstanceOf(RateLimitedError);
+    await expect(fetchScheduleJson("u", async () => res(503))).rejects.toBeInstanceOf(UpstreamUnavailableError);
   });
 });
