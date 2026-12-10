@@ -3,6 +3,7 @@ import type { YahooPlayer } from "../background/playerMapping.js";
 import type { FilterSettings } from "./settings.js";
 import type { GetSpiderDataRequest, GetSpiderDataResponse } from "./spider.js";
 import type { ShadingPayload } from "./shading.js";
+import type { GameLine } from "./matchup.js";
 
 export const WINDOW_KEYS: readonly WindowKey[] = ["Season", "Last5", "Last10"];
 export const PER_MODE_KEYS: readonly PerModeKey[] = ["PerGame", "Per36"];
@@ -92,6 +93,42 @@ export function isGetSpiderDataRequest(v: unknown): v is GetSpiderDataRequest {
     return false;
   }
   return true;
+}
+
+/** The content script asks for each matchup player's forecast inputs. */
+export interface GetMatchupInputsRequest {
+  type: "getMatchupInputs";
+  season: SeasonString;
+  /** The matchup week, yyyy-mm-dd, inclusive. */
+  start: string;
+  end: string;
+  players: YahooPlayer[];
+}
+
+export interface MatchupPlayerInputs {
+  /** His NBA team's remaining game dates this matchup week (Eastern, yyyy-mm-dd). */
+  dates: string[];
+  /** His last 10 games (GAME_FIELDS order), newest first; empty when he has none. */
+  games: GameLine[];
+  lastPlayedOld: boolean;
+}
+
+export interface GetMatchupInputsResponse {
+  type: "getMatchupInputsResponse";
+  /** By Yahoo id; null for a player HoopRadar couldn't match to nba.com. */
+  players: Record<YahooPlayerId, MatchupPlayerInputs | null>;
+  staleSince: number | null;
+}
+
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+export function isGetMatchupInputsRequest(v: unknown): v is GetMatchupInputsRequest {
+  if (!isObject(v) || v.type !== "getMatchupInputs") return false;
+  if (typeof v.season !== "string") return false;
+  if (typeof v.start !== "string" || !ISO_DATE.test(v.start)) return false;
+  if (typeof v.end !== "string" || !ISO_DATE.test(v.end)) return false;
+  if (!Array.isArray(v.players)) return false;
+  return v.players.every((p) => isObject(p) && typeof p.yahooId === "string" && typeof p.name === "string" && typeof p.team === "string");
 }
 
 // Settings-relay messages: content scripts in some Chrome MV3 builds do not

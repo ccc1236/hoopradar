@@ -127,6 +127,12 @@ The filter bar, cache keys, table columns, and tooltip rows all read from these 
 
 **`ensureTableFits` must measure widths in one pass before mutating.** Yahoo's flex/grid containers reflow when you set `width:100%` on a child, which changes parent computed widths mid-walk. The function in `src/pages/players.ts` collects the full ancestor chain and original widths first, finds the narrowing point (first ancestor whose width is at least 1.05x its deeper neighbor's), then applies styles in a separate pass. Mutating during the walk was the source of two bugs: missing the narrowing point entirely on My Team, and detection threshold creep (1.2 -> 1.1 -> 1.05).
 
+**The matchup forecast's schedule comes from the stats API, not nba.com's CDN.** `stats.nba.com/stats/scheduleleaguev2?LeagueID=00&Season=<season>` goes through the stats throttle, once a day. The CDN's `scheduleLeagueV2.json` also loads from the extension (with a header rule), but needs a new `cdn.nba.com` host permission, and a new host permission disables the extension for existing users on update until they re-approve it. Only regular-season game ids (`002...`) count: the NBA Cup final (`006...`) is in the schedule but doesn't count in fantasy.
+
+**Yahoo's "Remaining" counts the whole roster except IL and Out.** Bench players are included; removed (`--`), IL and Out (`O`) players are not (bench checked live 2026-12-10; Out per the owner). The forecast also lets bench players start (owner's rule: some GMs bench players until the last minute), filling each day's active slots by position, best first by L10 minutes (`src/shared/matchupLineup.ts`). Out and long-absent players never start.
+
+**Yahoo's Matchups page: only the Totals view has the week so far.** The Live view (`/matchup` with no `date`) shows today's games only in its team totals table, so `src/pages/matchup.ts` loads the page's own `Totals` link in the background there. Single-day tabs (`date=YYYY-MM-DD`) show that day's lineup and get no panel. Tables are found by structure: the totals table is headed `Team` with two rows and no player links; the roster tables are headed `Pos`. Categories are matched by each header's `title` (Yahoo's full name, e.g. "Field Goal Percentage"), with the short label as a fallback; a trailing `*` marks a non-scoring column.
+
 ## What is and is not in scope
 
 In scope:
@@ -134,10 +140,11 @@ In scope:
 - The two Yahoo pages explicitly listed in the spec (`/team`, `/players`).
 - The three advanced columns (eFG%, TS%, USG%), three windows, two per-modes.
 - The hover-preview-plus-click-to-pin spider tooltip (Season, L10, L5 overlaid), which replaced the planned table tooltip.
+- The matchup forecast on Yahoo's Matchups page (`/matchup`), per `docs/superpowers/specs/2026-12-10-matchup-forecast-design.md`. Nothing else on that page.
 
 Deferred (v2 or later, listed in the spec's Future Work):
 
-- Matchup and draft pages (different DOM, SPA routing).
+- Draft pages, and anything on the Matchups page beyond the forecast.
 - Injury alerts from external sources.
 - Custom column picker UI.
 - Per-category fantasy scoring weights.

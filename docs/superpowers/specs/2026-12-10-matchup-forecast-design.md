@@ -59,6 +59,10 @@ The owner was explicit that games left must be **per player**: two remaining Cad
 
 ### Categories
 
+> **Amendment (2026-12-10, owner's decisions):**
+> - **Supported categories** are every Yahoo category the nba.com Base game logs can compute, matched by the full name Yahoo puts in each column header's `title` (e.g. "Field Goal Percentage"): Games Played, Minutes Played, Field Goals Attempted / Made / Percentage, Free Throws Attempted / Made / Percentage, 3-point Shots Attempted / Made / Percentage, Points Scored, Offensive / Defensive / Total Rebounds, Assists, Steals, Blocked Shots, Turnovers, Assist/Turnover Ratio, Personal Fouls, Times Fouled Out (6 fouls in a game), Double-Doubles, Triple-Doubles. **Unsupported:** Games Started, Technical Fouls, Ejections, Flagrant Fouls.
+> - **Live tab:** Yahoo's Live view (`/matchup` without a date) shows only today's games in its totals table. There the content script loads the Totals view (the page's own "Totals" link, same Yahoo origin) in the background and forecasts from it, placing the panel on the Live page. Single-day tabs show no panel.
+
 - Scoring categories are the totals table's columns minus those Yahoo marks with `*` (non-scoring, e.g. `FGM/A*`, `FTA*`). In the owner's league: FG%, FTM, FT%, 3PTM, PTS, REB, AST, ST, BLK, TO, A/T.
 - Supported categories (computable from nba.com Base game logs): FGM, FGA, FG%, FTM, FTA, FT%, 3PTM, PTS, REB, AST, ST, BLK, TO, A/T. Lower wins for TO; percentages and A/T come from summed makes, attempts, assists and turnovers, never from averaged percentages.
 - If a scoring category is not supported (e.g. double-doubles), its chip shows `-`, and the Win / Draw / Lose numbers are replaced by `Week odds unavailable: <category> not supported` since the week cannot be decided without it. *(my call)*
@@ -69,6 +73,8 @@ The owner was explicit that games left must be **per player**: two remaining Cad
 - Taken from Yahoo's team totals rows. Percentages need makes and attempts: use the `FGM/A` column and the `FTM` plus `FTA` columns when shown. If a percentage category's makes and attempts are not on the page, sum them from the player rows. *(my call; the builder confirms what the page exposes)*
 
 ### Who plays, and how many games
+
+> **Amendment (2026-12-10, owner's decision after the first live check):** bench players count. Some GMs keep players on the bench until the last minute to defeat tools like this, so every rostered player except IL, IL+ and removed (`--`) players is a candidate, still excluding Out (`O`) and players missing for weeks. On each remaining day, the candidates with a game fill that team's active slots by position eligibility (PG, SG, G = PG or SG, SF, PF, F = SF or PF, C, Util = anyone), best first by L10 minutes per game; anyone left over is benched that day. A player's games left are the days he is placed. The games-left check against Yahoo's `Remaining` uses Yahoo's own rule (every rostered player except IL, IL+ and removed, Out players included), so it only flags a real schedule disagreement. The schedule now comes from the stats endpoint (`scheduleleaguev2`), not the CDN: a new host permission would disable the extension for existing users on update.
 
 - Counted players: those in an active position slot on each roster. Bench (`BN`), injured slots (`IL`, `IL+`) and removed players (position shown as `--`) get no future games; removed players' earlier stats are already in Yahoo's totals. *(my call, checked by the next point)*
 - Players with Yahoo's **O** (out) badge, and players whose last game is more than 14 days ago (the existing "old" last-played rule), get no future games. Day-to-day and questionable players count. *(my call)*

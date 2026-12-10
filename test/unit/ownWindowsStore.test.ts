@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { createOwnWindowsStore } from "../../src/background/ownWindowsStore.js";
 import { RateLimitedError, UpstreamUnavailableError } from "../../src/background/nbaClient.js";
 import type { GameLogRow } from "../../src/background/nbaGameLogs.js";
+import { GAME_FIELDS } from "../../src/shared/matchup.js";
 
 const HOUR = 60 * 60 * 1000;
 const T0 = new Date("2026-11-07T12:00:00").getTime();
@@ -180,5 +181,44 @@ describe("ownWindowsStore", () => {
     await store.getRows("2026-27", 5, "PerGame");
     expect((await store.getLastPlayed("2026-27", 1))!.date).toBe("2026-11-06T00:00:00");
     expect(await store.getLastPlayed("2026-27", 999)).toBeNull();
+  });
+
+  it("getLastGames returns only the asked players, newest first", async () => {
+    const base = [...BASE, row(2, "h1", "2026-11-02", { MIN: 20, PTS: 9 })];
+    const adv = base.map((r) => ({ ...r, stats: { USG_PCT: 0.2, POSS: 60 } }));
+    const { store } = setup({ base, adv });
+    const r = await store.getLastGames("2026-27", [1, 99]);
+    expect(Object.keys(r.players)).toEqual(["1"]);
+    expect(r.players[1]!.games.length).toBe(6);
+    expect(r.players[1]!.games[0]![GAME_FIELDS.indexOf("PTS")]).toBe(6); // newest game
+    expect(r.players[1]!.team).toBe("HOU");
+    expect(r.staleSince).toBeNull();
+  });
+
+  it("an old saved entry without last10 triggers one download", async () => {
+    const { store, fetchLogs, mem } = setup();
+    mem.set("own:v1:2026-27", { fetchedAt: T0, rows: { "5:PerGame": [] }, lastPlayed: {} });
+    const r = await store.getLastGames("2026-27", [1]);
+    expect(fetchLogs).toHaveBeenCalledTimes(2);
+    expect(r.players[1]!.games.length).toBe(6);
+  });
+
+  it("getLastGames falls back to saved games with the stale date when a refresh fails", async () => {
+    const { store, fetchLogs, advance } = setup();
+    await store.getLastGames("2026-27", [1]);
+    advance(7 * HOUR);
+    fetchLogs.mockRejectedValueOnce(new UpstreamUnavailableError(503));
+    const r = await store.getLastGames("2026-27", [1]);
+    expect(r.players[1]!.games.length).toBe(6);
+    expect(r.staleSince).toBe(T0);
+  });
+
+  it("saved games from an older field list download once", async () => {
+    const { store, fetchLogs, mem } = setup();
+    await store.getLastGames("2026-27", [1]);
+    const saved = mem.get("own:v1:2026-27") as Record<string, unknown>;
+    mem.set("own:v1:2026-27", { ...saved, lastGamesFields: "FGM,FGA" });
+    await store.getLastGames("2026-27", [1]);
+    expect(fetchLogs).toHaveBeenCalledTimes(4);
   });
 });

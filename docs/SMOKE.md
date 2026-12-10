@@ -234,6 +234,22 @@ Use four players: one Trending up, one Cooling off, one still out (banner reads 
 7. Open an axis (click a radar label), then copy: the image shows the footnote, not the axis detail, and no axis is highlighted.
 8. A player with no Season data (only if one turns up): the menu offers only `Copy tall`.
 
+## 16. Matchup forecast
+
+Use a head-to-head categories league, mid-week, on your own matchup.
+
+1. Open the Matchups page from the league (`/nba/<id>/matchup`, the Live tab). A HoopRadar panel appears directly above Yahoo's team totals table: dark plate `HoopRadar · Week <N> forecast · L10` over `Win <p>%`, a Win / Draw / Lose bar with `Most likely <a>-<b> (<p>%)`, and one chip per scoring category in Yahoo's column order. Yahoo's table is unchanged.
+2. Click the `Totals` tab: the same panel, same numbers. Reload: the numbers don't change.
+3. Click a single-day tab (e.g. `Thu 12/10`): no panel.
+4. A category you clearly lead with few games left reads high and green; one you clearly trail reads low and red.
+5. Hover `Win <p>%`: `Each player's L10 games replayed 10,000 times · <yours> vs <theirs> games left`.
+6. Games-left check: the hover counts starts after each day's lineup fill (bench players included). Yahoo's `Remaining` counts the whole roster except IL and Out players, so the note `<team> games left: ours <n>, Yahoo <m>` should not appear. If it does, our schedule disagrees with Yahoo's: note which team and day.
+6b. On a day when more of a team's players have games than it has active slots, the hover count is lower than Yahoo's `Remaining` by the players who can't fit.
+7. The opponent's players appear without ever visiting the Players page (they are matched to nba.com on first open).
+8. A league with an unsupported category (Games Started, Technical Fouls, Ejections, Flagrant Fouls): that chip shows `-` and the bar is replaced by `Week odds unavailable: <label> not supported`. A league using an extra supported category (3PA, 3PT%, OREB, DREB, PF, DD, TD, MIN, GP, times fouled out) shows a % for it; if it shows `-`, Yahoo's header name differs from the settings screen.
+9. Last week's matchup (finished): no panel.
+10. DevTools Offline, then reload a Matchups page you opened before: the plate shows `Couldn't update. Showing data from <date>`; with nothing saved, the panel reads `Forecast unavailable: nba.com data could not be loaded`.
+
 ## Known limitations (current build)
 
 - **eFG% / TS% / USG% are not sortable.** Clicking those headers does nothing. Sort applies only to Yahoo's native columns. Deferred indefinitely; see `docs/ROADMAP.md`.

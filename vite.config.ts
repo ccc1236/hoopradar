@@ -26,6 +26,8 @@ export default defineConfig({
       ["test/unit/moves-table.test.ts", "jsdom"],
       ["test/unit/radar-glide.test.ts", "jsdom"],
       ["test/unit/share-*.test.ts", "jsdom"],
+      ["test/unit/matchupPage.test.ts", "jsdom"],
+      ["test/unit/matchup-panel.test.ts", "jsdom"],
     ],
   },
 });

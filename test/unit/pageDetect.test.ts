@@ -31,11 +31,17 @@ describe("detectPage", () => {
       .toEqual({ kind: "players", leagueId: "89784" });
   });
   it("returns unknown for unrelated routes", () => {
-    expect(detectPage("https://basketball.fantasysports.yahoo.com/nba/123456/matchup"))
+    expect(detectPage("https://basketball.fantasysports.yahoo.com/nba/123456/draftresults"))
       .toEqual({ kind: "unknown" });
   });
   it("returns unknown for non-Yahoo URLs", () => {
     expect(detectPage("https://example.com/nba/123/team"))
       .toEqual({ kind: "unknown" });
+  });
+  it("identifies the Matchups page, with or without a week in the query", () => {
+    expect(detectPage("https://basketball.fantasysports.yahoo.com/nba/623/matchup"))
+      .toEqual({ kind: "matchup", leagueId: "623" });
+    expect(detectPage("https://basketball.fantasysports.yahoo.com/nba/623/matchup?week=7&mid1=1&mid2=4"))
+      .toEqual({ kind: "matchup", leagueId: "623" });
   });
 });

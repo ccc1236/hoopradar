@@ -6,6 +6,7 @@ type PageModule = (info: PageInfo) => Promise<{ teardown: () => void }>;
 const modules: Partial<Record<PageInfo["kind"], () => Promise<PageModule>>> = {
   players: () => import("../pages/players.js").then((m) => m.run),
   myTeam: () => import("../pages/myTeam.js").then((m) => m.run),
+  matchup: () => import("../pages/matchup.js").then((m) => (info: PageInfo) => m.run(info)),
 };
 
 let activeTeardown: (() => void) | null = null;

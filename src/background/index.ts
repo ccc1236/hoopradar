@@ -13,6 +13,7 @@ import {
   isGetSettingsRequest,
   isSaveSettingsRequest,
   isGetSpiderDataRequest,
+  isGetMatchupInputsRequest,
   type BootstrapPlayersRequest,
   type BootstrapPlayersResponse,
   type ErrorResponse,
@@ -24,6 +25,8 @@ import {
   type SaveSettingsResponse,
   type GetSpiderDataRequest,
   type GetSpiderDataResponse,
+  type GetMatchupInputsRequest,
+  type GetMatchupInputsResponse,
 } from "../shared/messages.js";
 import { loadSettings, saveSettings } from "../shared/settings.js";
 import type { PlayerStatRow, WindowKey, PerModeKey, YahooPlayerId } from "../shared/types.js";
@@ -31,6 +34,8 @@ import { buildSpiderData } from "./spiderService.js";
 import { buildShadingPayload } from "./shadingBaseline.js";
 import { fetchPlayerGameLogs } from "./nbaGameLogs.js";
 import { createOwnWindowsStore, type OwnWindowsResult } from "./ownWindowsStore.js";
+import { createScheduleStore, scheduleUrl } from "./nbaSchedule.js";
+import { buildMatchupInputs } from "./matchupService.js";
 import { log } from "../shared/logger.js";
 
 const cache = new Cache({ dbName: "hoopradar", defaultTtlMs: 6 * 60 * 60 * 1000 });
@@ -40,6 +45,19 @@ const ownWindows = createOwnWindowsStore({
   cache,
   fetchLogs: (season, measure) => throttle.run(() => fetchPlayerGameLogs(season, measure)),
   onBlocked: () => throttle.triggerCooldown(),
+});
+
+// The season schedule: one small stats API request a day, through the same throttle as the rest.
+const schedule = createScheduleStore({
+  cache,
+  url: scheduleUrl,
+  fetchJson: (url) =>
+    throttle.run(async () => {
+      const res = await fetch(url, { signal: AbortSignal.timeout(30_000) });
+      if (res.status === 403 || res.status === 429) throw new RateLimitedError();
+      if (!res.ok) throw new UpstreamUnavailableError(res.status);
+      return res.json();
+    }),
 });
 
 const cacheKey = (req: GetPlayerStatsRequest, measure: "Base" | "Advanced", season: string): string =>
@@ -205,6 +223,31 @@ async function handleGetSpiderData(
   }
 }
 
+async function handleGetMatchupInputs(
+  req: GetMatchupInputsRequest,
+): Promise<GetMatchupInputsResponse | ErrorResponse> {
+  try {
+    return await buildMatchupInputs(req, {
+      loadMapping,
+      bootstrap: (season, players) => bootstrapPlayers(season, players),
+      getSchedule: (season) => schedule.getGames(season),
+      getLastGames: (season, ids) => ownWindows.getLastGames(season, ids),
+      getLastPlayed: (season, nbaId) => ownWindows.getLastPlayed(season, nbaId),
+      now: Date.now,
+    });
+  } catch (e) {
+    if (e instanceof RateLimitedError || e instanceof ThrottledError) {
+      throttle.triggerCooldown();
+      return { type: "error", code: "RATE_LIMITED", message: String(e) };
+    }
+    if (e instanceof UpstreamUnavailableError) {
+      return { type: "error", code: "UPSTREAM_UNAVAILABLE", message: String(e) };
+    }
+    log.error("handleGetMatchupInputs", e);
+    return { type: "error", code: "UNKNOWN", message: String(e) };
+  }
+}
+
 // Eagerly open the cache so first request is fast.
 void cache.open();
 
@@ -219,8 +262,10 @@ void cache.open();
   getPlayerStats: handleGetPlayerStats,
   bootstrapPlayers: handleBootstrapPlayers,
   getSpiderData: handleGetSpiderData,
+  getMatchupInputs: handleGetMatchupInputs,
   saveMapping,
   loadMapping,
+  schedule,
 };
 
 chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
@@ -242,6 +287,10 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   }
   if (isGetSpiderDataRequest(msg)) {
     void handleGetSpiderData(msg).then(sendResponse);
+    return true; // async response
+  }
+  if (isGetMatchupInputsRequest(msg)) {
+    void handleGetMatchupInputs(msg).then(sendResponse);
     return true; // async response
   }
   sendResponse({ type: "error", code: "BAD_REQUEST", message: "unknown message" });

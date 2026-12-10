@@ -29,6 +29,13 @@
 - A player's NBA team for the schedule is the team in his most recent game log (nba.com tricode), not Yahoo's abbreviation, so trades and abbreviation differences cannot break the lookup.
 - Test fixtures from the owner's league are committed to a public repo, so fantasy team names are replaced with `Team A` and `Team B` before committing. Player names are public NBA names and stay.
 
+**Amendment (2026-12-10, after Task 3, owner's decisions; spec amended to match):**
+- Task 4 widens Task 2's `GAME_FIELDS` to add `FG3A`, `OREB`, `DREB`, `PF`, `DD2`, `TD3`, `MIN`, and the store's saved games carry the field list so older saved lines download once.
+- Task 3's categories gain `title` (the header's full name); Task 4's rules key on it. Supported titles: the 24 in the spec amendment.
+- Task 8: on the Live view, fetch the page's own Totals link and read it with `DOMParser`; panel shows on Live and Totals, never on single-day tabs.
+
+**Amendment 2 (2026-12-10, after the final review and first live check; spec amended):** schedule from `stats.nba.com/stats/scheduleleaguev2` through the stats throttle (CDN rule and host permission removed). Bench players count, with a per-day slot fill by position (`src/shared/matchupLineup.ts`); the service returns each player's remaining game dates; the page reads each roster's active slots and each player's positions; the Remaining check uses Yahoo's rule.
+
 ## Review Focus
 
 1. Opponent players never seen on the Players page are unmapped: they must be bootstrapped before the forecast, not silently dropped (Task 7 test).

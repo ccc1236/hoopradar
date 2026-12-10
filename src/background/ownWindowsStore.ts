@@ -4,7 +4,8 @@ import { PER_MODES } from "../shared/perModes.js";
 import { WINDOWS } from "../shared/windows.js";
 import { RateLimitedError, UpstreamUnavailableError } from "./nbaClient.js";
 import type { GameLogRow } from "./nbaGameLogs.js";
-import { buildLastPlayed, buildOwnWindowRows, joinGameLogs } from "./ownWindows.js";
+import { buildLastGames, buildLastPlayed, buildOwnWindowRows, joinGameLogs } from "./ownWindows.js";
+import { GAME_FIELDS, type LastGames } from "../shared/matchup.js";
 
 const FRESH_MS = 6 * 60 * 60 * 1000;
 /** Before the season starts the logs are empty; recheck hourly so opening night is picked up. */
@@ -23,7 +24,18 @@ export interface OwnWindowsResult {
 export interface OwnWindowsStore {
   getRows(season: string, n: number, perMode: PerModeKey, forceFresh?: boolean): Promise<OwnWindowsResult>;
   getLastPlayed(season: string, nbaId: number): Promise<LastPlayed | null>;
+  /** Each asked player's last 10 games (players with no games are left out). */
+  getLastGames(season: string, nbaIds: number[]): Promise<LastGamesResult>;
 }
+
+export interface LastGamesResult {
+  players: Record<number, LastGames>;
+  /** When the games were downloaded, if a newer download failed. Null when current. */
+  staleSince: number | null;
+}
+
+/** The forecast replays each player's last 10 games (owner's choice, 2026-12-10). */
+const LAST_GAMES_N = 10;
 
 export interface OwnWindowsStoreDeps {
   cache: {
@@ -40,7 +52,13 @@ interface Saved {
   fetchedAt: number;
   rows: Record<string, PlayerStatRow[]>;
   lastPlayed: Record<number, LastPlayed>;
+  /** Missing in entries saved before the matchup forecast; such entries count as not fresh. */
+  last10?: Record<number, LastGames>;
+  /** GAME_FIELDS when last10 was built; a different list counts as not fresh. */
+  lastGamesFields?: string;
 }
+
+const FIELDS_KEY = GAME_FIELDS.join(",");
 
 const slot = (n: number, perMode: PerModeKey): string => `${n}:${perMode}`;
 const isEmpty = (s: Saved): boolean => Object.keys(s.rows).length === 0;
@@ -66,7 +84,7 @@ export function createOwnWindowsStore(deps: OwnWindowsStoreDeps): OwnWindowsStor
     if (base.length === 0) {
       // Mid-season an empty answer is a bad response, so saved rows must read as stale.
       if (saved && !isEmpty(saved)) throw new UpstreamUnavailableError(200);
-      const empty: Saved = { fetchedAt: now(), rows: {}, lastPlayed: {} };
+      const empty: Saved = { fetchedAt: now(), rows: {}, lastPlayed: {}, last10: {}, lastGamesFields: FIELDS_KEY };
       await deps.cache.set(keyFor(season), empty, KEEP_MS);
       return empty;
     }
@@ -76,7 +94,13 @@ export function createOwnWindowsStore(deps: OwnWindowsStoreDeps): OwnWindowsStor
       if (w.lastNGames === 0) continue;
       for (const m of PER_MODES) rows[slot(w.lastNGames, m.key)] = buildOwnWindowRows(games, w.lastNGames, m.key);
     }
-    const next: Saved = { fetchedAt: now(), rows, lastPlayed: buildLastPlayed(games, now()) };
+    const next: Saved = {
+      fetchedAt: now(),
+      rows,
+      lastPlayed: buildLastPlayed(games, now()),
+      last10: buildLastGames(games, LAST_GAMES_N),
+      lastGamesFields: FIELDS_KEY,
+    };
     await deps.cache.set(keyFor(season), next, KEEP_MS);
     return next;
   }
@@ -90,28 +114,44 @@ export function createOwnWindowsStore(deps: OwnWindowsStoreDeps): OwnWindowsStor
     return p;
   }
 
+  /** The saved download, refreshed when old; on a failed refresh the saved copy with its date. */
+  async function current(season: string, forceFresh?: boolean): Promise<{ saved: Saved; staleSince: number | null }> {
+    const saved = await deps.cache.get<Saved>(keyFor(season));
+    const lifetime = saved && isEmpty(saved) ? EMPTY_FRESH_MS : FRESH_MS;
+    if (saved && saved.last10 && saved.lastGamesFields === FIELDS_KEY && !forceFresh && now() - saved.fetchedAt <= lifetime) {
+      return { saved, staleSince: null };
+    }
+    const fallBack = (e: unknown): { saved: Saved; staleSince: number | null } => {
+      if (saved && !isEmpty(saved)) return { saved, staleSince: saved.fetchedAt };
+      throw e;
+    };
+    const failed = lastFailure.get(season);
+    if (failed && !forceFresh && now() - failed.at <= RETRY_AFTER_MS) return fallBack(failed.error);
+    try {
+      const fresh = await shared(season, saved);
+      lastFailure.delete(season);
+      return { saved: fresh, staleSince: null };
+    } catch (e) {
+      lastFailure.set(season, { at: now(), error: e });
+      if (e instanceof RateLimitedError) deps.onBlocked();
+      return fallBack(e);
+    }
+  }
+
   return {
     async getRows(season, n, perMode, forceFresh) {
-      const saved = await deps.cache.get<Saved>(keyFor(season));
-      const lifetime = saved && isEmpty(saved) ? EMPTY_FRESH_MS : FRESH_MS;
-      if (saved && !forceFresh && now() - saved.fetchedAt <= lifetime) {
-        return { rows: saved.rows[slot(n, perMode)] ?? [], staleSince: null };
+      const { saved, staleSince } = await current(season, forceFresh);
+      return { rows: saved.rows[slot(n, perMode)] ?? [], staleSince };
+    },
+
+    async getLastGames(season, nbaIds) {
+      const { saved, staleSince } = await current(season);
+      const players: Record<number, LastGames> = {};
+      for (const id of nbaIds) {
+        const p = saved.last10?.[id];
+        if (p) players[id] = p;
       }
-      const fallBack = (e: unknown): OwnWindowsResult => {
-        if (saved && !isEmpty(saved)) return { rows: saved.rows[slot(n, perMode)] ?? [], staleSince: saved.fetchedAt };
-        throw e;
-      };
-      const failed = lastFailure.get(season);
-      if (failed && !forceFresh && now() - failed.at <= RETRY_AFTER_MS) return fallBack(failed.error);
-      try {
-        const fresh = await shared(season, saved);
-        lastFailure.delete(season);
-        return { rows: fresh.rows[slot(n, perMode)] ?? [], staleSince: null };
-      } catch (e) {
-        lastFailure.set(season, { at: now(), error: e });
-        if (e instanceof RateLimitedError) deps.onBlocked();
-        return fallBack(e);
-      }
+      return { players, staleSince };
     },
 
     async getLastPlayed(season, nbaId) {

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { isGetPlayerStatsRequest, isBootstrapPlayersRequest, isGetSpiderDataRequest } from "../../src/shared/messages.js";
+import { isGetPlayerStatsRequest, isBootstrapPlayersRequest, isGetSpiderDataRequest, isGetMatchupInputsRequest } from "../../src/shared/messages.js";
 
 describe("message guards", () => {
   it("accepts a well-formed getPlayerStats request", () => {
@@ -84,5 +84,15 @@ describe("isGetSpiderDataRequest", () => {
     expect(
       isGetSpiderDataRequest({ type: "getSpiderData", yahooId: "1", perMode: "Bogus" }),
     ).toBe(false);
+  });
+});
+
+describe("isGetMatchupInputsRequest", () => {
+  const ok = { type: "getMatchupInputs", season: "2026-27", start: "2026-11-30", end: "2026-12-13", players: [{ yahooId: "1", name: "A", team: "DET" }] };
+  it("accepts a well-formed request", () => expect(isGetMatchupInputsRequest(ok)).toBe(true));
+  it("rejects bad dates and players", () => {
+    expect(isGetMatchupInputsRequest({ ...ok, start: "11/30" })).toBe(false);
+    expect(isGetMatchupInputsRequest({ ...ok, players: [{ yahooId: 1 }] })).toBe(false);
+    expect(isGetMatchupInputsRequest({ ...ok, type: "x" })).toBe(false);
   });
 });

@@ -1,6 +1,7 @@
 import type { PerModeKey, PlayerStatRow } from "../shared/types.js";
 import type { LastPlayed } from "../shared/lastPlayed.js";
 import type { GameLogRow } from "./nbaGameLogs.js";
+import { GAME_FIELDS, type GameField, type LastGames } from "../shared/matchup.js";
 
 const OLD_AFTER_DAYS = 14;
 const OLD_AFTER_TEAM_GAMES = 8;
@@ -74,6 +75,25 @@ function daysSince(gameDate: string, now: number): number {
   const [y = 0, m = 1, d = 1] = gameDate.slice(0, 10).split("-").map(Number);
   const today = new Date(now);
   return Math.round((Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) - Date.UTC(y, m - 1, d)) / DAY_MS);
+}
+
+/** One GAME_FIELDS value for one game; GP and FO are worked out rather than read. */
+function gameValue(g: PlayerGame, field: GameField): number {
+  if (field === "GP") return 1;
+  if (field === "FO") return (g.stats.PF ?? 0) >= 6 ? 1 : 0;
+  return g.stats[field] ?? 0;
+}
+
+/** Each player's newest n games as GameLines, for the matchup forecast. */
+export function buildLastGames(games: readonly PlayerGame[], n: number): Record<number, LastGames> {
+  const out: Record<number, LastGames> = {};
+  for (const [playerId, list] of byPlayer(games)) {
+    out[playerId] = {
+      team: list[0]!.team,
+      games: list.slice(0, n).map((g) => GAME_FIELDS.map((f) => gameValue(g, f))),
+    };
+  }
+  return out;
 }
 
 export function buildLastPlayed(games: readonly PlayerGame[], now: number): Record<number, LastPlayed> {

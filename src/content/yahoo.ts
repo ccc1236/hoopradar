@@ -79,6 +79,15 @@ export function yahooPosition(row: Element): string | null {
   return null;
 }
 
+/** Yahoo's NBA team abbreviation for a row ("SAC"), from its "SAC - SF,PF" span. */
+export function yahooTeam(row: Element): string | null {
+  for (const span of Array.from(row.querySelectorAll<HTMLElement>("span"))) {
+    const m = TEAM_POS_RE.exec((span.textContent ?? "").trim());
+    if (m) return m[1]!;
+  }
+  return null;
+}
+
 export function scrapePlayers(): YahooPlayer[] {
   const table = findStatsTable();
   if (!table) return [];

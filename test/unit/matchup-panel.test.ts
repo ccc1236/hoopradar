@@ -1,0 +1,82 @@
+import { describe, expect, it } from "vitest";
+import { createMatchupPanel, type PanelView } from "../../src/ui/matchup-panel.js";
+import type { SimResult } from "../../src/shared/matchupSim.js";
+
+const cat = (label: string, win: number, supported = true) => ({ label, supported, win, tie: 0, loss: supported ? 1 - win : 0 });
+const RESULT: SimResult = {
+  categories: [cat("FG%", 0.54), cat("FTM", 0.8), cat("FT%", 0.2), cat("PTS", 0.96)],
+  week: { win: 0.86, draw: 0.08, loss: 0.06 },
+  mostLikely: { w: 7, l: 4, t: 0, share: 0.31 },
+};
+const view = (over: Partial<Extract<PanelView, { result: SimResult }>> = {}): PanelView => ({
+  week: 7, result: RESULT, gamesLeft: [20, 21], notes: [], stale: null, ...over,
+});
+const mount = (v: PanelView) => {
+  const host = createMatchupPanel(v);
+  const root = host.shadowRoot!;
+  return {
+    host,
+    text: (sel: string) => root.querySelector(sel)?.textContent?.trim() ?? null,
+    attr: (sel: string, name: string) => root.querySelector(sel)?.getAttribute(name) ?? null,
+    all: (sel: string) => Array.from(root.querySelectorAll<HTMLElement>(sel)),
+  };
+};
+
+describe("createMatchupPanel", () => {
+  it("headline, sub line, legend and most likely score", () => {
+    const { text, attr } = mount(view());
+    expect(text('[data-role="headline"]')).toBe("Win 86%");
+    expect(text('[data-role="sub"]')).toBe("HoopRadar · Week 7 forecast · L10");
+    expect(text('[data-role="legend-win"]')).toBe("Win 86%");
+    expect(text('[data-role="legend-draw"]')).toBe("Draw 8%");
+    expect(text('[data-role="legend-loss"]')).toBe("Lose 6%");
+    expect(text('[data-role="most-likely"]')).toBe("Most likely 7-4 (31%)");
+    expect(attr('[data-role="headline"]', "title")).toBe("Each player's L10 games replayed 10,000 times · 20 vs 21 games left");
+  });
+
+  it("the bar's segments follow the shares", () => {
+    const { all } = mount(view());
+    expect(all('[data-role="bar"] i').map((i) => i.style.width)).toEqual(["86%", "8%", "6%"]);
+  });
+
+  it("most likely with ties reads a-b-c", () => {
+    const { text } = mount(view({ result: { ...RESULT, mostLikely: { w: 6, l: 4, t: 1, share: 0.12 } } }));
+    expect(text('[data-role="most-likely"]')).toBe("Most likely 6-4-1 (12%)");
+  });
+
+  it("chips in order, category over %, toned by threshold", () => {
+    const { all } = mount(view());
+    const chips = all('[data-role="chip"]');
+    expect(chips.map((c) => c.querySelector(".c")!.textContent)).toEqual(["FG%", "FTM", "FT%", "PTS"]);
+    expect(chips.map((c) => c.querySelector(".p")!.textContent)).toEqual(["54%", "80%", "20%", "96%"]);
+    expect(chips.map((c) => c.dataset["tone"])).toEqual(["swing", "safe", "lost", "safe"]);
+  });
+
+  it("unsupported category: chip '-' and the week odds line instead of Win / Draw / Lose", () => {
+    const result: SimResult = { categories: [cat("PTS", 0.9), cat("GS", 0, false)], week: null, mostLikely: null };
+    const { text, all } = mount(view({ result }));
+    expect(all('[data-role="chip"]')[1]!.querySelector(".p")!.textContent).toBe("-");
+    expect(all('[data-role="chip"]')[1]!.dataset["tone"]).toBe("none");
+    expect(text('[data-role="week-unavailable"]')).toBe("Week odds unavailable: GS not supported");
+    expect(text('[data-role="headline"]')).toBe("No week odds");
+    expect(text('[data-role="legend-win"]')).toBeNull();
+  });
+
+  it("notes and the stale line render when present", () => {
+    const { text, all } = mount(view({ notes: ["Team A games left: ours 19, Yahoo 20", "2 players without data not counted"], stale: "Couldn't update. Showing data from Dec 9" }));
+    expect(all('[data-role="note"]').map((n) => n.textContent)).toEqual(["Team A games left: ours 19, Yahoo 20", "2 players without data not counted"]);
+    expect(text('[data-role="stale"]')).toBe("Couldn't update. Showing data from Dec 9");
+  });
+
+  it("no notes or stale line when there are none", () => {
+    const { all, text } = mount(view());
+    expect(all('[data-role="note"]')).toHaveLength(0);
+    expect(text('[data-role="stale"]')).toBeNull();
+  });
+
+  it("unavailable view shows one line", () => {
+    const { text, all } = mount({ week: 7, unavailable: "game logs could not be loaded" });
+    expect(text('[data-role="unavailable"]')).toBe("Forecast unavailable: game logs could not be loaded");
+    expect(all('[data-role="chip"]')).toHaveLength(0);
+  });
+});
