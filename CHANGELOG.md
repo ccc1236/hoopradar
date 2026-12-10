@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.3.7 - 2026-12-10
+
+- The games-left notes move to the top of the matchup forecast panel, right under Yahoo's Remaining bar: yours on the left, your opponent's at the right edge.
+- The note now reads `Team A: 10 more games if benched players are started`.
+
 ## v0.3.6 - 2026-12-10
 
 - The two games-left notes under the matchup forecast now share one line, like Yahoo's Remaining bar above them: yours on the left, your opponent's at the right edge. The panel is shorter again.
