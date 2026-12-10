@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.3.5 - 2026-12-10
+
+- The notes under the matchup forecast's category chips are darker and a little larger, so they're easier to read.
+
 ## v0.3.4 - 2026-12-10
 
 - The matchup forecast's most likely score moves out of the legend into its own column beside the Win / Draw / Lose bar, with the score in large type (`MOST LIKELY 4-6 37%`).
