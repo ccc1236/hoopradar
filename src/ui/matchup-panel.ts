@@ -50,7 +50,7 @@ const STYLES = `
   .chip[data-tone="lost"] { background: #f6dedb; } .chip[data-tone="lost"] .p { color: #b8473d; }
   .chip[data-tone="swing"] { background: #f7ecc9; } .chip[data-tone="swing"] .p { color: #8a6a12; }
   .chip[data-tone="none"] { background: #e3e7e0; } .chip[data-tone="none"] .p { color: #8a948e; }
-  .notes { margin-top: 5px; font-size: 10.5px; color: #66716b; display: flex; flex-direction: column; gap: 1px; }
+  .notes { margin-top: 5px; font-size: 12px; font-weight: 600; color: #1f2622; display: flex; flex-direction: column; gap: 2px; }
   .unavailable { padding: 4px 6px; font-size: 12.5px; font-weight: 600; color: #4c5752; }
 `;
 
