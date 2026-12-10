@@ -99,10 +99,11 @@ function buildView(page: MatchupPage, resp: GetMatchupInputsResponse, leagueId: 
   const scoring = page.categories.filter((c) => c.scoring).map((c) => ({ ...c, unsupported: missing.has(c.label) }));
   const result = simulateMatchup(scoring, a.side, b.side, { seed: seedFrom(`${leagueId}:${page.week}:${localDate(now)}`) });
 
-  const notes = [
+  const teamNotes: [string | null, string | null] = [
     checksumNote(page.teams[0].name, a.yahooGamesLeft, page.teams[0].remaining),
     checksumNote(page.teams[1].name, b.yahooGamesLeft, page.teams[1].remaining),
-  ].filter((n): n is string => n !== null);
+  ];
+  const notes: string[] = [];
   const withoutData = a.withoutData + b.withoutData;
   if (withoutData > 0) notes.push(`${withoutData} players without data not counted`);
 
@@ -110,6 +111,7 @@ function buildView(page: MatchupPage, resp: GetMatchupInputsResponse, leagueId: 
     week: page.week,
     result,
     gamesLeft: [a.gamesLeft, b.gamesLeft],
+    teamNotes,
     notes,
     stale: resp.staleSince === null ? null : updatedText({ staleSince: resp.staleSince }, new Date(now)),
   };

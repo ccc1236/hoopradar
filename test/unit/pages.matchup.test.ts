@@ -59,8 +59,8 @@ describe("matchup page module", () => {
     // Everyone has one game on 12/10. Team A: 11 can start (Cade is Out), 9 fit. Team B: 12 can start, 9 fit.
     expect(panel()!.shadowRoot!.querySelector('[data-role="headline"]')!.getAttribute("title")).toContain("9 vs 9 games left");
     // Yahoo's Remaining is capped by the daily slots too: 11 and 12 players can play on 12/10, but only 9 fit each day.
-    const notes = Array.from(panel()!.shadowRoot!.querySelectorAll('[data-role="note"]')).map((n) => n.textContent);
-    expect(notes).toEqual(["Team A games left: ours 9, Yahoo 20", "Team B games left: ours 9, Yahoo 21"]);
+    expect(panelText('[data-role="team-note-left"]')).toBe("Team A games left: ours 9, Yahoo 20");
+    expect(panelText('[data-role="team-note-right"]')).toBe("Team B games left: ours 9, Yahoo 21");
   });
 
   it("a bench player starts when an active player has no game that day", async () => {

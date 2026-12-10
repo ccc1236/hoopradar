@@ -9,7 +9,7 @@ const RESULT: SimResult = {
   mostLikely: { w: 7, l: 4, t: 0, share: 0.31 },
 };
 const view = (over: Partial<Extract<PanelView, { result: SimResult }>> = {}): PanelView => ({
-  week: 7, result: RESULT, gamesLeft: [20, 21], notes: [], stale: null, ...over,
+  week: 7, result: RESULT, gamesLeft: [20, 21], teamNotes: [null, null], notes: [], stale: null, ...over,
 });
 const mount = (v: PanelView) => {
   const host = createMatchupPanel(v);
@@ -78,9 +78,24 @@ describe("createMatchupPanel", () => {
     expect(text('[data-role="stale"]')).toBe("Couldn't update. Showing data from Dec 9");
   });
 
+  it("each team's games-left note sits on one line: yours at the left, theirs at the right edge", () => {
+    const { text, host } = mount(view({ teamNotes: ["Team A: 1 more game if a benched player is moved in", "Team B: 2 more games if benched players are moved in"] }));
+    expect(text('[data-role="team-note-left"]')).toBe("Team A: 1 more game if a benched player is moved in");
+    expect(text('[data-role="team-note-right"]')).toBe("Team B: 2 more games if benched players are moved in");
+    const row = host.shadowRoot!.querySelector('[data-role="team-note-left"]')!.parentElement!;
+    expect(row).toBe(host.shadowRoot!.querySelector('[data-role="team-note-right"]')!.parentElement);
+  });
+
+  it("only the opponent's note still lands at the right edge", () => {
+    const { text } = mount(view({ teamNotes: [null, "Team B games left: ours 9, Yahoo 21"] }));
+    expect(text('[data-role="team-note-left"]')).toBe("");
+    expect(text('[data-role="team-note-right"]')).toBe("Team B games left: ours 9, Yahoo 21");
+  });
+
   it("no notes or stale line when there are none", () => {
     const { all, text } = mount(view());
     expect(all('[data-role="note"]')).toHaveLength(0);
+    expect(text('[data-role="team-note-left"]')).toBeNull();
     expect(text('[data-role="stale"]')).toBeNull();
   });
 

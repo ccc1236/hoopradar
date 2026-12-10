@@ -8,6 +8,8 @@ export type PanelView =
       result: SimResult;
       /** Games left for [left team, right team], as counted for the forecast. */
       gamesLeft: [number, number];
+      /** Each team's games-left note (or null), shown on one line under that team's side, like Yahoo's Remaining bar. */
+      teamNotes: [string | null, string | null];
       notes: string[];
       /** "Couldn't update. Showing data from <date>", or null when current. */
       stale: string | null;
@@ -50,6 +52,8 @@ const STYLES = `
   .chip[data-tone="lost"] { background: #f6dedb; } .chip[data-tone="lost"] .p { color: #b8473d; }
   .chip[data-tone="swing"] { background: #f7ecc9; } .chip[data-tone="swing"] .p { color: #8a6a12; }
   .chip[data-tone="none"] { background: #e3e7e0; } .chip[data-tone="none"] .p { color: #8a948e; }
+  .team-notes { margin-top: 5px; font-size: 12px; font-weight: 600; color: #1f2622; display: flex; justify-content: space-between; gap: 16px; }
+  .team-notes .right { text-align: right; }
   .notes { margin-top: 5px; font-size: 12px; font-weight: 600; color: #1f2622; display: flex; flex-direction: column; gap: 2px; }
   .unavailable { padding: 4px 6px; font-size: 12.5px; font-weight: 600; color: #4c5752; }
 `;
@@ -148,6 +152,11 @@ export function createMatchupPanel(view: PanelView): HTMLDivElement {
   }
   slab.append(row, chips);
 
+  if (view.teamNotes.some((n) => n !== null)) {
+    const row = el("div", "team-notes");
+    row.append(el("span", "left", view.teamNotes[0] ?? "", "team-note-left"), el("span", "right", view.teamNotes[1] ?? "", "team-note-right"));
+    slab.append(row);
+  }
   if (view.notes.length > 0) {
     const notes = el("div", "notes");
     for (const n of view.notes) notes.append(el("div", undefined, n, "note"));
