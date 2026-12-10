@@ -35,7 +35,12 @@ const STYLES = `
   .legend { display: flex; gap: 16px; margin-top: 4px; font-size: 11px; color: #4c5752; align-items: center; }
   .legend span { display: flex; gap: 5px; align-items: center; }
   .legend .key { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
-  .legend .ml { margin-left: auto; font-weight: 700; color: #2c3631; }
+  .wdl.split { flex-direction: row; align-items: center; gap: 16px; padding: 6px 12px; }
+  .bars { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+  .ml { flex: none; display: flex; align-items: baseline; gap: 8px; padding-left: 14px; border-left: 1px solid #d2d9ce; }
+  .ml .lab { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #66716b; }
+  .ml .score { font: 800 26px/1 ${FONT_DISPLAY}; color: #2c3631; }
+  .ml .share { font-size: 15px; font-weight: 700; color: #4c5752; }
   .week-na { font-size: 12px; font-weight: 600; color: #4c5752; }
   .chips { display: grid; gap: 4px; margin-top: 6px; }
   .chip { border-radius: 6px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px 5px; }
@@ -89,12 +94,21 @@ function weekBox(result: SimResult): HTMLElement {
     item.append(el("i", `key ${cls}`), document.createTextNode(`${word} ${pct(share)}`));
     legend.append(item);
   }
+  const bars = el("div", "bars");
+  bars.append(bar, legend);
+  box.append(bars);
   const ml = result.mostLikely;
   if (ml) {
-    const score = ml.t > 0 ? `${ml.w}-${ml.l}-${ml.t}` : `${ml.w}-${ml.l}`;
-    legend.append(el("span", "ml", `Most likely ${score} (${pct(ml.share)})`, "most-likely"));
+    // Its own column beside the bar (owner's pick, 2026-12-10), so the score can be large.
+    box.classList.add("split");
+    const col = el("div", "ml", undefined, "most-likely");
+    col.append(
+      el("span", "lab", "Most likely"),
+      el("span", "score", ml.t > 0 ? `${ml.w}-${ml.l}-${ml.t}` : `${ml.w}-${ml.l}`),
+      el("span", "share", pct(ml.share)),
+    );
+    box.append(col);
   }
-  box.append(bar, legend);
   return box;
 }
 

@@ -238,7 +238,7 @@ Use four players: one Trending up, one Cooling off, one still out (banner reads 
 
 Use a head-to-head categories league, mid-week, on your own matchup.
 
-1. Open the Matchups page from the league (`/nba/<id>/matchup`, the Live tab). A HoopRadar panel appears directly above Yahoo's team totals table: dark plate `HoopRadar · Week <N> forecast · L10` over `Win <p>%`, a Win / Draw / Lose bar with `Most likely <a>-<b> (<p>%)`, and one chip per scoring category in Yahoo's column order. Yahoo's table is unchanged.
+1. Open the Matchups page from the league (`/nba/<id>/matchup`, the Live tab). A HoopRadar panel appears directly above Yahoo's team totals table: dark plate `HoopRadar · Week <N> forecast · L10` over `Win <p>%`, a Win / Draw / Lose bar with its legend, `MOST LIKELY <a>-<b> <p>%` in its own column to the right of the bar (score large), and one chip per scoring category in Yahoo's column order. Yahoo's table is unchanged.
 2. Click the `Totals` tab: the same panel, same numbers. Reload: the numbers don't change.
 3. Click a single-day tab (e.g. `Thu 12/10`): no panel.
 4. A category you clearly lead with few games left reads high and green; one you clearly trail reads low and red.

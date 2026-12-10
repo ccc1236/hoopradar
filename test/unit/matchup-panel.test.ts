@@ -30,8 +30,17 @@ describe("createMatchupPanel", () => {
     expect(text('[data-role="legend-win"]')).toBe("Win 86%");
     expect(text('[data-role="legend-draw"]')).toBe("Draw 8%");
     expect(text('[data-role="legend-loss"]')).toBe("Lose 6%");
-    expect(text('[data-role="most-likely"]')).toBe("Most likely 7-4 (31%)");
+    expect(text('[data-role="most-likely"] .lab')).toBe("Most likely");
+    expect(text('[data-role="most-likely"] .score')).toBe("7-4");
+    expect(text('[data-role="most-likely"] .share')).toBe("31%");
     expect(attr('[data-role="headline"]', "title")).toBe("Each player's L10 games replayed 10,000 times · 20 vs 21 games left");
+  });
+
+  it("the most likely score sits in its own column beside the bar, not in the legend", () => {
+    const { host } = mount(view());
+    const ml = host.shadowRoot!.querySelector('[data-role="most-likely"]')!;
+    expect(ml.closest(".legend")).toBeNull();
+    expect(ml.parentElement!.classList.contains("wdl")).toBe(true);
   });
 
   it("the bar's segments follow the shares", () => {
@@ -41,7 +50,8 @@ describe("createMatchupPanel", () => {
 
   it("most likely with ties reads a-b-c", () => {
     const { text } = mount(view({ result: { ...RESULT, mostLikely: { w: 6, l: 4, t: 1, share: 0.12 } } }));
-    expect(text('[data-role="most-likely"]')).toBe("Most likely 6-4-1 (12%)");
+    expect(text('[data-role="most-likely"] .score')).toBe("6-4-1");
+    expect(text('[data-role="most-likely"] .share')).toBe("12%");
   });
 
   it("chips in order, category over %, toned by threshold", () => {
