@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.3.4 - 2026-12-10
+
+- The matchup forecast's most likely score moves out of the legend into its own column beside the Win / Draw / Lose bar, with the score in large type (`MOST LIKELY 4-6 37%`).
+
 ## v0.3.3 - 2026-12-10
 
 - When nba.com can't be reached, the matchup forecast no longer leaves a "Failed to fetch" entry in the Errors list on `chrome://extensions`. The panel still shows `Forecast unavailable: nba.com data could not be loaded`.
