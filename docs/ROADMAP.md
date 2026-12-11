@@ -8,7 +8,7 @@ For shipped releases, see [`CHANGELOG.md`](../CHANGELOG.md).
 
 ## Pre-launch (earliest realistic date: October 2026)
 
-Status as of 2026-08-15, from a pre-launch audit. Nothing here needs code this week. The gating item is a decision, and the one after it is the calendar.
+Status as of 2026-08-15, from a pre-launch audit; facts re-checked by a follow-up audit on 2026-12-11. Nothing here needs code this week. The gating item is a decision, and the one after it is the calendar.
 
 ### Blocking decision: nba.com access posture
 
@@ -34,16 +34,16 @@ Ordered by what actually matters for handing this to strangers.
 | Item | Why | Size |
 |---|---|---|
 | No `action` key | Clicking the toolbar icon does nothing. Store-installed users get no signal it works, since it only appears on two Yahoo pages. A minimal popup buys more here than a full Options page | Small |
-| Content script over-injects | The `/nba/*/*` match subsumes the two specific patterns, so the script plus a `subtree: true` MutationObserver load on every Yahoo fantasy NBA page. Feature code no-ops correctly, so this is wasted surface and per-mutation overhead, not a vulnerability. The README also says it "only fires on" Players and My Team, true of features but not of injection | Small |
-| Latent `innerHTML` sink | `src/ui/spider-tooltip.ts:127` interpolates `anchor.textContent` into `innerHTML`. Not exploitable in practice (player names carry no HTML metacharacters, and it is overwritten via `textContent` at line 181) but it is the one place page data reaches an HTML sink | Two lines |
+| Content script over-injects | The `/nba/*/*` match is now needed (the matchup forecast runs on `/nba/<id>/matchup`), but it still subsumes the two specific patterns, which are redundant, and it loads the script plus a `subtree: true` MutationObserver on every Yahoo fantasy NBA page. Feature code no-ops correctly, so this is per-mutation overhead, not a vulnerability. Narrowing it means listing `/team`, `/players*` and `/matchup*` instead | Small |
 | CWS submission mechanics | $5 one-time registration, per-permission justification strings, privacy-practices disclosure (we collect nothing, verified), screenshots. Confirm current requirements against Google's docs at the time | Half a day |
-| Yahoo `host_permissions` | `https://basketball.fantasysports.yahoo.com/*` looks unused, since nothing fetches Yahoo from the service worker. Verify before trimming | Small |
+| Yahoo `host_permissions` | `https://basketball.fantasysports.yahoo.com/*` looks unused: nothing fetches Yahoo from the service worker, and since v0.3.8 the content script doesn't fetch Yahoo either. Verify before trimming | Small |
+| Extension detectable by Yahoo | Yahoo's page can see HoopRadar is installed: the content script loads its code chunks from `chrome-extension://<id>/assets/...` (exposed by `@crxjs/vite-plugin` with a fixed id), and the radar fonts are declared in Yahoo's own document. Since 2026-12-11 the fonts use `use_dynamic_url`, so their address changes every session, but the code chunks still use the fixed id. Low impact while installs are unpacked (the id differs per machine); with a store listing the id is fixed and Yahoo could single out HoopRadar users. Closing it fully needs the crxjs-generated entry to use dynamic URLs too | Small, needs a crxjs check |
 
-Deliberately not doing: the 9 npm advisories are all devDependencies (`undici` via `sharp`, used only by `npm run icons`). `npm audit --omit=dev` returns 0 and no third-party code ships. Build-machine hygiene only, not user risk.
+Deliberately not doing: the npm advisories are all devDependencies (as of 2026-12-11: the Vite toolchain's rollup, esbuild and postcss, plus cross-spawn, nanoid and css-what). `npm audit --omit=dev` returns 0 and no third-party code ships. Build-machine hygiene only, not user risk.
 
 ### What the audit found clean
 
-Recorded so the next audit does not re-derive it: no telemetry or analytics; two `fetch` sites, both to stats.nba.com; no user data transmitted (Yahoo scraping and mapping are entirely local); zero runtime dependencies; no `eval` or remote code; the DNR rule correctly scoped to stats.nba.com and `xmlhttprequest`; minimal permissions (`storage` and `declarativeNetRequest` only); no secrets in source or git history; and a throttled upstream client that surfaces 429 without retrying.
+Recorded so the next audit does not re-derive it: no telemetry or analytics; four `fetch` sites (the stats client, game logs, player list and schedule), all to stats.nba.com; no user data transmitted (Yahoo scraping and mapping are entirely local); zero runtime dependencies; no `eval` or remote code; the DNR rule correctly scoped to stats.nba.com and `xmlhttprequest`; minimal permissions (`storage` and `declarativeNetRequest` only); no secrets in source or git history; a throttled upstream client that surfaces 429 without retrying; no page data reaching an HTML sink (the radar tooltip's player name and every matchup panel string use `textContent`); background messages reachable only from HoopRadar's own content script (no `externally_connectable`), with `getMatchupInputs` checking its shape; and the clipboard written only on a Copy click.
 
 ### The Options page does not block launch
 
