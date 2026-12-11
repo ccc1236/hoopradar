@@ -15,7 +15,7 @@ const everyoneOneGame: Send = async (req) => ({
 });
 
 function deps(over: Partial<MatchupDeps> = {}): MatchupDeps {
-  return { send: vi.fn(everyoneOneGame), fetchHtml: vi.fn(async () => FIXTURE), now: () => Date.parse("2026-12-10T12:00:00Z"), ...over };
+  return { send: vi.fn(everyoneOneGame), now: () => Date.parse("2026-12-10T12:00:00Z"), ...over };
 }
 const at = (query: string) => window.history.replaceState({}, "", `/nba/12345/matchup${query}`);
 const totalsTable = () => Array.from(document.querySelectorAll("table")).find((t) => t.querySelector("th")?.textContent?.trim() === "Team")!;
@@ -40,7 +40,6 @@ describe("matchup page module", () => {
     expect(totalsTable().outerHTML).toBe(before);
     expect(panelText('[data-role="sub"]')).toBe("HoopRadar · Week 7 forecast · L10");
     expect(panel()!.shadowRoot!.querySelectorAll('[data-role="chip"]')).toHaveLength(11);
-    expect(d.fetchHtml).not.toHaveBeenCalled();
   });
 
   it("asks for every rostered player of both teams with the week's dates", async () => {
@@ -89,12 +88,12 @@ describe("matchup page module", () => {
     expect(notes).toContain("1 players without data not counted");
   });
 
-  it("on the Live view, loads the Totals view in the background and forecasts from it", async () => {
-    at("");
+  it("shows nothing on the Live view (owner's call, 2026-12-11: the panel lives on Totals only)", async () => {
+    at("?week=7");
     const d = deps();
     await run(INFO, d);
-    expect(vi.mocked(d.fetchHtml).mock.calls[0]![0]).toContain("date=totals");
-    expect(panel()).not.toBeNull();
+    expect(panel()).toBeNull();
+    expect(d.send).not.toHaveBeenCalled();
   });
 
   it("a week before its first game still forecasts when Yahoo's totals read '-'", async () => {

@@ -21,17 +21,11 @@ import { log } from "../shared/logger.js";
 
 export interface MatchupDeps {
   send(req: GetMatchupInputsRequest): Promise<GetMatchupInputsResponse | ErrorResponse>;
-  fetchHtml(url: string): Promise<string>;
   now(): number;
 }
 
 const defaultDeps: MatchupDeps = {
   send: async (req) => (await chrome.runtime.sendMessage(req)) as GetMatchupInputsResponse | ErrorResponse,
-  fetchHtml: async (url) => {
-    const res = await fetch(url, { credentials: "include" });
-    if (!res.ok) throw new Error(`Totals view HTTP ${res.status}`);
-    return res.text();
-  },
   now: Date.now,
 };
 
@@ -39,16 +33,6 @@ const localDate = (ms: number): string => {
   const d = new Date(ms);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
-
-/** The page with the week's totals: this one on Totals, the background-loaded Totals view on Live. */
-async function loadTotalsPage(deps: MatchupDeps): Promise<MatchupPage | null> {
-  const date = new URL(location.href).searchParams.get("date");
-  if (date === "totals") return readMatchupPage(document);
-  const href = document.querySelector('a[href*="matchup?"][href*="date=totals"]')?.getAttribute("href");
-  if (!href) return null;
-  const html = await deps.fetchHtml(new URL(href, location.href).href);
-  return readMatchupPage(new DOMParser().parseFromString(html, "text/html"));
-}
 
 interface SideBuild {
   side: SimSide;
@@ -126,9 +110,10 @@ export async function run(info: PageInfo, deps: MatchupDeps = defaultDeps): Prom
     host = null;
   };
 
+  // Totals view only (owner's call, 2026-12-11): it holds the week so far, and the panel doesn't update live anyway.
   const date = new URL(location.href).searchParams.get("date");
   const anchor = findTotalsTable(document);
-  if ((date !== null && date !== "totals") || !anchor) return { teardown };
+  if (date !== "totals" || !anchor) return { teardown };
 
   const mount = (view: PanelView): void => {
     if (torn) return;
@@ -137,12 +122,7 @@ export async function run(info: PageInfo, deps: MatchupDeps = defaultDeps): Prom
     anchor.parentElement?.insertBefore(host, anchor);
   };
 
-  let page: MatchupPage | null = null;
-  try {
-    page = await loadTotalsPage(deps);
-  } catch (e) {
-    log.warn("matchup: Totals view failed", e);
-  }
+  const page = readMatchupPage(document);
   if (!page) {
     mount({ week: 0, unavailable: "the Matchups page could not be read" });
     return { teardown };
