@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.3.11 - 2026-12-11
+
+- The radar card's fonts now load from an address that changes every browser session, so a Yahoo page can't use a fixed address to check whether HoopRadar is installed. Nothing changes in how the card looks.
+
 ## v0.3.10 - 2026-12-11
 
 - Hover the matchup forecast's `MOST LIKELY` score to see the 5 most common final scores in the 10,000 simulated weeks, each marked win, loss or draw, with how much of all weeks they cover. The shares are out of all weeks, so `6-5 20%` means 1 week in 5 ends exactly 6-5.
