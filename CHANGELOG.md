@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.3.10 - 2026-12-11
+
+- Hover the matchup forecast's `MOST LIKELY` score to see the 5 most common final scores in the 10,000 simulated weeks, each marked win, loss or draw, with how much of all weeks they cover. The shares are out of all weeks, so `6-5 20%` means 1 week in 5 ends exactly 6-5.
+
 ## v0.3.9 - 2026-12-11
 
 - The matchup forecast shows again on weeks you reach with Yahoo's week arrows. The arrows open the week on the `Totals` tab without saying so in the address, and v0.3.8 missed that.
