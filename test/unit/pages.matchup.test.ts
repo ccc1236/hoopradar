@@ -88,8 +88,16 @@ describe("matchup page module", () => {
     expect(notes).toContain("1 players without data not counted");
   });
 
+  it("a week reached by Yahoo's week arrows (no date in the address) still gets the panel when Totals is the selected tab", async () => {
+    at("?week=7&module=matchup&mid1=1");
+    await run(INFO, deps());
+    expect(panel()).not.toBeNull();
+  });
+
   it("shows nothing on the Live view (owner's call, 2026-12-11: the panel lives on Totals only)", async () => {
     at("?week=7");
+    const tabs = Array.from(document.querySelectorAll("li.Navitem"));
+    for (const li of tabs) li.classList.toggle("Selected", li.textContent?.trim() === "Live");
     const d = deps();
     await run(INFO, d);
     expect(panel()).toBeNull();

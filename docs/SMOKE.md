@@ -241,6 +241,7 @@ Use a head-to-head categories league, mid-week, on your own matchup.
 1. Open the Matchups page from the league and click the `Totals` tab (`date=totals`). A HoopRadar panel appears directly above Yahoo's team totals table: dark plate `HoopRadar · Week <N> forecast · L10` over `Win <p>%`, a Win / Draw / Lose bar with its legend, `MOST LIKELY <a>-<b> <p>%` in its own column to the right of the bar (score large), and one chip per scoring category in Yahoo's column order. Yahoo's table is unchanged.
 2. Reload: the numbers don't change.
 3. Click the `Live` tab or a single-day tab (e.g. `Thu 12/10`): no panel.
+3b. From Totals, click the week arrow to next week: Yahoo opens it on Totals (no `date` in the address) and the panel shows.
 4. A category you clearly lead with few games left reads high and green; one you clearly trail reads low and red.
 5. Hover `Win <p>%`: `Each player's L10 games replayed 10,000 times · <yours> vs <theirs> games left`.
 6. Games-left check: the hover counts starts after each day's lineup fill (bench players included). Yahoo's `Remaining` counts the games that fit the daily slots (whole roster but IL and Out players), so the note `<team> games left: ours <n>, Yahoo <m>` should not appear. If it does, our schedule disagrees with Yahoo's: note which team and day.

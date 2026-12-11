@@ -43,6 +43,11 @@ interface SideBuild {
   withoutData: number;
 }
 
+/** Whether Yahoo marks its Totals tab as the selected one (exact "Selected" token, not "Default-selected"). */
+function totalsTabSelected(doc: Document): boolean {
+  return Array.from(doc.querySelectorAll("li")).some((li) => li.classList.contains("Selected") && li.textContent?.trim() === "Totals");
+}
+
 const MIN_AT = GAME_FIELDS.indexOf("MIN");
 
 function buildSide(team: MatchupTeam, page: MatchupPage, inputs: GetMatchupInputsResponse["players"]): SideBuild {
@@ -111,9 +116,11 @@ export async function run(info: PageInfo, deps: MatchupDeps = defaultDeps): Prom
   };
 
   // Totals view only (owner's call, 2026-12-11): it holds the week so far, and the panel doesn't update live anyway.
+  // Yahoo's week arrows drop date=totals but still open the week on Totals, so check the selected tab too.
   const date = new URL(location.href).searchParams.get("date");
   const anchor = findTotalsTable(document);
-  if (date !== "totals" || !anchor) return { teardown };
+  const onTotals = date === "totals" || (date === null && totalsTabSelected(document));
+  if (!onTotals || !anchor) return { teardown };
 
   const mount = (view: PanelView): void => {
     if (torn) return;
