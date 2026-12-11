@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.3.9 - 2026-12-11
+
+- The matchup forecast shows again on weeks you reach with Yahoo's week arrows. The arrows open the week on the `Totals` tab without saying so in the address, and v0.3.8 missed that.
+
 ## v0.3.8 - 2026-12-11
 
 - The matchup forecast now shows on the Matchups page's `Totals` tab only. Yahoo redesigned the `Live` tab, and the forecast doesn't update during games anyway, so `Live` and single-day tabs show no panel, and HoopRadar no longer loads the Totals page in the background there.
