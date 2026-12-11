@@ -7,6 +7,11 @@ const RESULT: SimResult = {
   categories: [cat("FG%", 0.54), cat("FTM", 0.8), cat("FT%", 0.2), cat("PTS", 0.96)],
   week: { win: 0.86, draw: 0.08, loss: 0.06 },
   mostLikely: { w: 7, l: 4, t: 0, share: 0.31 },
+  topScores: [
+    { w: 7, l: 4, t: 0, share: 0.31 },
+    { w: 5, l: 6, t: 0, share: 0.2 },
+    { w: 5, l: 5, t: 1, share: 0.1 },
+  ],
 };
 const view = (over: Partial<Extract<PanelView, { result: SimResult }>> = {}): PanelView => ({
   week: 7, result: RESULT, gamesLeft: [20, 21], teamNotes: [null, null], notes: [], stale: null, ...over,
@@ -43,6 +48,20 @@ describe("createMatchupPanel", () => {
     expect(ml.parentElement!.classList.contains("wdl")).toBe(true);
   });
 
+  it("hovering most likely opens a popover of the top scores, each marked win, loss or draw", () => {
+    const { host, all, text } = mount(view());
+    const ml = host.shadowRoot!.querySelector('[data-role="most-likely"]')!;
+    expect(ml.getAttribute("tabindex")).toBe("0");
+    expect(text('[data-role="top-scores"] .ph')).toBe("Most common final scores");
+    const rows = all('[data-role="top-scores"] tr').map((r) => Array.from(r.querySelectorAll("td")).map((td) => td.textContent?.trim()));
+    expect(rows).toEqual([
+      ["7-4", "Win", "", "31%"],
+      ["5-6", "Loss", "", "20%"],
+      ["5-5-1", "Draw", "", "10%"],
+    ]);
+    expect(text('[data-role="top-scores"] .pf')).toBe("in 10,000 simulated weeks · top 3 cover 61%");
+  });
+
   it("the bar's segments follow the shares", () => {
     const { all } = mount(view());
     expect(all('[data-role="bar"] i').map((i) => i.style.width)).toEqual(["86%", "8%", "6%"]);
@@ -63,7 +82,7 @@ describe("createMatchupPanel", () => {
   });
 
   it("unsupported category: chip '-' and the week odds line instead of Win / Draw / Lose", () => {
-    const result: SimResult = { categories: [cat("PTS", 0.9), cat("GS", 0, false)], week: null, mostLikely: null };
+    const result: SimResult = { categories: [cat("PTS", 0.9), cat("GS", 0, false)], week: null, mostLikely: null, topScores: [] };
     const { text, all } = mount(view({ result }));
     expect(all('[data-role="chip"]')[1]!.querySelector(".p")!.textContent).toBe("-");
     expect(all('[data-role="chip"]')[1]!.dataset["tone"]).toBe("none");

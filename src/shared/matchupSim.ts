@@ -23,6 +23,8 @@ export interface SimResult {
   week: { win: number; draw: number; loss: number } | null;
   /** The most frequent category score (wins, losses, ties for the left team) and its share. */
   mostLikely: { w: number; l: number; t: number; share: number } | null;
+  /** Up to 5 most frequent category scores, most frequent first (empty when the week can't be called). */
+  topScores: { w: number; l: number; t: number; share: number }[];
 }
 
 /** A stable 32-bit hash (FNV-1a), so a page's seed stays the same across reloads. */
@@ -109,16 +111,17 @@ export function simulateMatchup(
     scores.set(key, (scores.get(key) ?? 0) + 1);
   }
 
-  let mostLikely: SimResult["mostLikely"] = null;
-  if (supported) {
-    let best = "";
-    let bestN = -1;
-    for (const [key, n] of scores) {
-      if (n > bestN) [best, bestN] = [key, n];
-    }
-    const [w, l, t] = best.split("-").map(Number);
-    mostLikely = { w: w!, l: l!, t: t!, share: bestN / runs };
-  }
+  // Stable sort: equal counts keep first-seen order, so the most likely score is unchanged.
+  const topScores: SimResult["topScores"] = supported
+    ? Array.from(scores)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 5)
+        .map(([key, n]) => {
+          const [w, l, t] = key.split("-").map(Number);
+          return { w: w!, l: l!, t: t!, share: n / runs };
+        })
+    : [];
+  const mostLikely: SimResult["mostLikely"] = topScores[0] ?? null;
 
   return {
     categories: categories.map((c, i) => {
@@ -128,5 +131,6 @@ export function simulateMatchup(
     }),
     week: supported ? { win: week.win / runs, draw: week.draw / runs, loss: week.loss / runs } : null,
     mostLikely,
+    topScores,
   };
 }

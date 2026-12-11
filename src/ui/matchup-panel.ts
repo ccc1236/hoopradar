@@ -21,7 +21,7 @@ const LOST = 0.2;
 
 // The radar card's look (Sage slab, dark plate, blue frame), in the compact layout approved on 2026-12-10.
 const STYLES = `
-  :host { display: block; margin: 0 0 10px; text-align: left; letter-spacing: normal; }
+  :host { display: block; position: relative; z-index: 3; margin: 0 0 10px; text-align: left; letter-spacing: normal; }
   .slab { padding: 7px; border-radius: 12px; background: linear-gradient(160deg, #eef1eb, #c9d0c6 55%, #e3e7e0);
     box-shadow: inset 0 0 0 1px rgba(0,0,0,.14); color: #2c3631; font: 13px/1.4 ${FONT_BODY}; }
   .row { display: flex; gap: 8px; align-items: stretch; }
@@ -43,6 +43,21 @@ const STYLES = `
   .ml .lab { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #66716b; }
   .ml .score { font: 800 26px/1 ${FONT_DISPLAY}; color: #2c3631; }
   .ml .share { font-size: 15px; font-weight: 700; color: #4c5752; }
+  .ml { position: relative; cursor: help; outline: none; }
+  .ml .lab { border-bottom: 1px dotted #8a948e; }
+  .pop { display: none; position: absolute; top: calc(100% + 10px); right: -6px; z-index: 5; width: 250px; background: #2c3631; color: #edf0ea;
+    border-radius: 8px; padding: 10px 12px; box-shadow: 0 6px 18px rgba(0,0,0,.3); font-size: 12px; text-transform: none; letter-spacing: normal; }
+  .ml:hover .pop, .ml:focus .pop { display: block; }
+  .pop .ph { font-size: 9px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #a9b4ad; margin-bottom: 6px; }
+  .pop table { border-collapse: collapse; width: 100%; }
+  .pop td { padding: 2px 0; }
+  .pop .s { font: 800 18px/1 ${FONT_DISPLAY}; width: 52px; }
+  .pop .r { font-size: 11px; font-weight: 700; width: 40px; }
+  .pop .r.win { color: #8fd19e; } .pop .r.loss { color: #e89a90; } .pop .r.draw { color: #c9d0c6; }
+  .pop .b i { display: block; height: 8px; border-radius: 4px; }
+  .pop .b i.win { background: #4f9a63; } .pop .b i.loss { background: #c45a4f; } .pop .b i.draw { background: #b8c2b3; }
+  .pop .p { text-align: right; font-weight: 700; width: 36px; }
+  .pop .pf { margin-top: 6px; font-size: 10.5px; color: #a9b4ad; }
   .week-na { font-size: 12px; font-weight: 600; color: #4c5752; }
   .chips { display: grid; gap: 4px; margin-top: 6px; }
   .chip { border-radius: 6px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px 5px; }
@@ -106,14 +121,38 @@ function weekBox(result: SimResult): HTMLElement {
     // Its own column beside the bar (owner's pick, 2026-12-10), so the score can be large.
     box.classList.add("split");
     const col = el("div", "ml", undefined, "most-likely");
-    col.append(
-      el("span", "lab", "Most likely"),
-      el("span", "score", ml.t > 0 ? `${ml.w}-${ml.l}-${ml.t}` : `${ml.w}-${ml.l}`),
-      el("span", "share", pct(ml.share)),
-    );
+    col.tabIndex = 0;
+    col.append(el("span", "lab", "Most likely"), el("span", "score", scoreText(ml)), el("span", "share", pct(ml.share)));
+    if (result.topScores.length > 0) col.append(topScoresPopover(result.topScores));
     box.append(col);
   }
   return box;
+}
+
+const scoreText = (s: { w: number; l: number; t: number }): string => (s.t > 0 ? `${s.w}-${s.l}-${s.t}` : `${s.w}-${s.l}`);
+
+/** The top scores, shown on hover or focus of the most likely column (owner's pick B, 2026-12-11). */
+function topScoresPopover(scores: SimResult["topScores"]): HTMLDivElement {
+  const pop = el("div", "pop", undefined, "top-scores");
+  const table = el("table");
+  const top = scores[0]!.share;
+  for (const s of scores) {
+    const outcome = s.w > s.l ? "win" : s.w < s.l ? "loss" : "draw";
+    const row = el("tr");
+    const bar = el("i", outcome);
+    bar.style.width = `${Math.round((s.share / top) * 100)}%`;
+    const barCell = el("td", "b");
+    barCell.append(bar);
+    row.append(el("td", "s", scoreText(s)), el("td", `r ${outcome}`, outcome[0]!.toUpperCase() + outcome.slice(1)), barCell, el("td", "p", pct(s.share)));
+    table.append(row);
+  }
+  const covered = scores.reduce((t, s) => t + s.share, 0);
+  pop.append(
+    el("div", "ph", "Most common final scores"),
+    table,
+    el("div", "pf", `in 10,000 simulated weeks · top ${scores.length} cover ${pct(covered)}`),
+  );
+  return pop;
 }
 
 /** The forecast panel, in its own shadow root so Yahoo's styles can't reach it. */

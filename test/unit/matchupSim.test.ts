@@ -73,6 +73,18 @@ describe("simulateMatchup", () => {
     expect(won.mostLikely).toEqual({ w: 2, l: 0, t: 0, share: 1 });
   });
 
+  it("top scores: the 5 most frequent, most frequent first, led by the most likely score", () => {
+    // PTS swings on a coin-flip game; REB, AST, ST, BLK, TO and FG3M always split the same way.
+    const coin = [line({ PTS: 0 }), line({ PTS: 20 })];
+    const cats = [C.PTS, C.REB, C.AST];
+    const r = simulateMatchup(cats, side({ PTS: 10, REB: 10, AST: 1 }, [{ games: coin, gamesLeft: 1 }]), side({ PTS: 20, REB: 1, AST: 10 }, []), { runs: 2000, seed: 3 });
+    expect(r.topScores.length).toBeGreaterThan(1);
+    expect(r.topScores.length).toBeLessThanOrEqual(5);
+    expect(r.topScores[0]).toEqual(r.mostLikely);
+    for (let i = 1; i < r.topScores.length; i++) expect(r.topScores[i]!.share).toBeLessThanOrEqual(r.topScores[i - 1]!.share);
+    expect(r.topScores.reduce((t, s) => t + s.share, 0)).toBeCloseTo(1, 5);
+  });
+
   it("double-doubles and GP add up from replayed games", () => {
     const r = simulateMatchup(
       [C.DD],
@@ -86,6 +98,7 @@ describe("simulateMatchup", () => {
     const r = simulateMatchup([C.PTS, C.GS], side({ PTS: 10 }, []), side({ PTS: 1 }, []));
     expect(r.week).toBeNull();
     expect(r.mostLikely).toBeNull();
+    expect(r.topScores).toEqual([]);
     expect(r.categories[1]).toMatchObject({ label: "GS", supported: false });
     expect(r.categories[0]).toMatchObject({ label: "PTS", supported: true, win: 1 });
   });
