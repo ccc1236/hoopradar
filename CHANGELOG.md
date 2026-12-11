@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.3.8 - 2026-12-11
+
+- The matchup forecast now shows on the Matchups page's `Totals` tab only. Yahoo redesigned the `Live` tab, and the forecast doesn't update during games anyway, so `Live` and single-day tabs show no panel, and HoopRadar no longer loads the Totals page in the background there.
+
 ## v0.3.7 - 2026-12-10
 
 - The games-left notes move to the top of the matchup forecast panel, right under Yahoo's Remaining bar: yours on the left, your opponent's at the right edge.
