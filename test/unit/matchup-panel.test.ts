@@ -62,9 +62,16 @@ describe("createMatchupPanel", () => {
     expect(text('[data-role="top-scores"] .pf')).toBe("in 10,000 simulated weeks · top 3 cover 61%");
   });
 
+  it("the bar's segments fill it exactly, even when the rounded labels add up to 99%", () => {
+    const { all, text } = mount(view({ result: { ...RESULT, week: { win: 0.834, draw: 0.112, loss: 0.054 } } }));
+    const widths = all('[data-role="bar"] i').map((i) => parseFloat(i.style.width));
+    expect(widths.reduce((t, w) => t + w, 0)).toBeCloseTo(100, 6);
+    expect(text('[data-role="legend-win"]')).toBe("Win 83%");
+  });
+
   it("the bar's segments follow the shares", () => {
     const { all } = mount(view());
-    expect(all('[data-role="bar"] i').map((i) => i.style.width)).toEqual(["86%", "8%", "6%"]);
+    expect(all('[data-role="bar"] i').map((i) => parseFloat(i.style.width))).toEqual([86, 8, 6]);
   });
 
   it("most likely with ties reads a-b-c", () => {

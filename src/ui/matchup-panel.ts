@@ -100,7 +100,7 @@ function weekBox(result: SimResult): HTMLElement {
   const bar = el("div", "bar", undefined, "bar");
   for (const [cls, share] of [["w", result.week.win], ["d", result.week.draw], ["l", result.week.loss]] as const) {
     const seg = el("i", cls);
-    seg.style.width = pct(share);
+    seg.style.width = `${share * 100}%`; // unrounded, so the segments always fill the bar
     bar.append(seg);
   }
   const legend = el("div", "legend");
