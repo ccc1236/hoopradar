@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.3.12 - 2026-12-14
+
+- The matchup forecast's Win / Draw / Lose bar now always fills its full width. Its segments were sized from the rounded percentages, so when those added up to 99% a sliver of grey showed at the right end.
+
 ## v0.3.11 - 2026-12-11
 
 - The radar card's fonts now load from an address that changes every browser session, so a Yahoo page can't use a fixed address to check whether HoopRadar is installed. Nothing changes in how the card looks.
