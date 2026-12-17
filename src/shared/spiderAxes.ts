@@ -9,7 +9,7 @@ export interface SpiderAxisConfig {
 
 /** Clockwise from 12 o'clock. Order is intentional; do not re-sort. */
 export const SPIDER_AXES: readonly SpiderAxisConfig[] = [
-  { key: "FG3M",    label: "3PM",  inverted: false },
+  { key: "FG3M",    label: "3PTM", inverted: false },
   { key: "PTS",     label: "PTS",  inverted: false },
   { key: "REB",     label: "REB",  inverted: false },
   { key: "AST",     label: "AST",  inverted: false },

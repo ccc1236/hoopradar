@@ -33,7 +33,7 @@ describe("renderSpiderChart", () => {
     const keys = Array.from(svg.querySelectorAll<SVGTextElement>("text[data-role='axis-key']"));
     // The label is the first text node; a move arrow lives in a child tspan.
     expect(keys.map((k) => k.firstChild?.textContent)).toEqual([
-      "3PM", "PTS", "REB", "AST", "STL", "BLK", "TO↓", "TS%", "USG%",
+      "3PTM", "PTS", "REB", "AST", "STL", "BLK", "TO↓", "TS%", "USG%",
     ]);
   });
 

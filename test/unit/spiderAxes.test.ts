@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { SPIDER_AXES, formatAxisValue } from "../../src/shared/spiderAxes.js";
 
 describe("SPIDER_AXES", () => {
-  it("lists 9 axes in clockwise order starting at 3PM", () => {
+  it("lists 9 axes in clockwise order starting at 3PTM", () => {
     expect(SPIDER_AXES.map((a) => a.key)).toEqual([
       "FG3M",
       "PTS",

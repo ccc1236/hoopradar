@@ -167,7 +167,7 @@ Repeat for ascending sort: click PTS twice to flip Yahoo to ascending. After rel
 On any My Team or Players page, with the filter bar mounted:
 
 1. Hover any player name for ~400 ms. A radar card appears below the anchor: the Sage slab (grey-green case, dark name plate, court-blue border), a verdict banner, the radar, and the hint "Click the name to pin and see the biggest moves".
-2. The card shows three polygons (Season grey dashed, L10 amber, L5 blue with dots) with 9 axes (3PM at top, clockwise through PTS, REB, AST, STL, BLK, TO down-arrow, TS%, USG%) and Season, L10 and L5 values stacked under each label.
+2. The card shows three polygons (Season grey dashed, L10 amber, L5 blue with dots) with 9 axes (3PTM at top, clockwise through PTS, REB, AST, STL, BLK, TO down-arrow, TS%, USG%) and Season, L10 and L5 values stacked under each label.
 3. Move the cursor away from both the anchor and the card. Card disappears.
 4. Click the player name. The card widens into the landscape pinned card (verdict, biggest moves table and footnote on the right), and the X appears on the name plate. Yahoo's player-page navigation does not fire.
 5. Press ESC. Card disappears.
