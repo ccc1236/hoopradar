@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.3.13 - 2026-12-17
+
+- The radar card's threes axis is now labelled 3PTM, the same as Yahoo's column, instead of 3PM.
+
 ## v0.3.12 - 2026-12-14
 
 - The matchup forecast's Win / Draw / Lose bar now always fills its full width. Its segments were sized from the rounded percentages, so when those added up to 99% a sliver of grey showed at the right end.
