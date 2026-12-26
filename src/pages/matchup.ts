@@ -8,6 +8,7 @@
 import { findTotalsTable, readMatchupPage, type MatchupPage, type MatchupTeam } from "../content/matchupPage.js";
 import { createMatchupPanel, type PanelView } from "../ui/matchup-panel.js";
 import { ensureRadarFonts } from "../ui/radar-fonts.js";
+import { showVsSpinner } from "../ui/vs-spinner.js";
 import { currentSeason } from "../background/season.js";
 import { totalsFromPage } from "../shared/matchupCategories.js";
 import { canStart, checksumNote, yahooCounts } from "../shared/matchupGames.js";
@@ -135,20 +136,26 @@ export async function run(info: PageInfo, deps: MatchupDeps = defaultDeps): Prom
     return { teardown };
   }
 
-  const players = page.teams.flatMap((t) => t.players).map((p) => ({ yahooId: p.yahooId, name: p.name, team: p.yahooTeam }));
-  let resp: GetMatchupInputsResponse | ErrorResponse;
+  // Spins around Yahoo's "vs" badge until the panel (or its error note) is up.
+  const stopSpinner = showVsSpinner(document);
   try {
-    resp = await deps.send({ type: "getMatchupInputs", season: currentSeason(new Date(deps.now())), start: page.start, end: page.end, players });
-  } catch (e) {
-    log.warn("matchup: inputs failed", e);
-    resp = { type: "error", code: "UNKNOWN", message: String(e) };
-  }
-  if (resp.type !== "getMatchupInputsResponse") {
-    mount({ week: page.week, unavailable: "nba.com data could not be loaded" });
-    return { teardown };
-  }
+    const players = page.teams.flatMap((t) => t.players).map((p) => ({ yahooId: p.yahooId, name: p.name, team: p.yahooTeam }));
+    let resp: GetMatchupInputsResponse | ErrorResponse;
+    try {
+      resp = await deps.send({ type: "getMatchupInputs", season: currentSeason(new Date(deps.now())), start: page.start, end: page.end, players });
+    } catch (e) {
+      log.warn("matchup: inputs failed", e);
+      resp = { type: "error", code: "UNKNOWN", message: String(e) };
+    }
+    if (resp.type !== "getMatchupInputsResponse") {
+      mount({ week: page.week, unavailable: "nba.com data could not be loaded" });
+      return { teardown };
+    }
 
-  const view = buildView(page, resp, info.leagueId ?? "", deps.now());
-  if (view) mount(view);
+    const view = buildView(page, resp, info.leagueId ?? "", deps.now());
+    if (view) mount(view);
+  } finally {
+    stopSpinner();
+  }
   return { teardown };
 }

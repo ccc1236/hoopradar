@@ -157,3 +157,33 @@ describe("matchup page module", () => {
     expect(panel()).toBeNull();
   });
 });
+
+describe("matchup page loading ring", () => {
+  const ring = () => document.querySelector("[data-hoopradar='vs-spinner']");
+
+  it("spins around the vs badge while the forecast loads, and stops when the panel appears", async () => {
+    at("?date=totals&week=7&mid1=1&mid2=4");
+    let release!: () => void;
+    const gate = new Promise<void>((r) => { release = r; });
+    const d = deps({ send: vi.fn(async (req) => { await gate; return everyoneOneGame(req); }) });
+    const done = run(INFO, d);
+    await Promise.resolve();
+    expect(ring()).not.toBeNull();
+    release();
+    await done;
+    expect(panel()).not.toBeNull();
+    expect(ring()).toBeNull();
+  });
+
+  it("stops when the data can't be loaded", async () => {
+    at("?date=totals&week=7&mid1=1&mid2=4");
+    await run(INFO, deps({ send: vi.fn(async () => { throw new Error("offline"); }) }));
+    expect(ring()).toBeNull();
+  });
+
+  it("shows no ring on tabs that get no panel", async () => {
+    at("?date=2026-12-10&week=7&mid1=1&mid2=4");
+    await run(INFO, deps());
+    expect(ring()).toBeNull();
+  });
+});

@@ -244,6 +244,7 @@ Use a head-to-head categories league, mid-week, on your own matchup.
 3b. From Totals, click the week arrow to next week: Yahoo opens it on Totals (no `date` in the address) and the panel shows.
 4. A category you clearly lead with few games left reads high and green; one you clearly trail reads low and red.
 5a. Hover `MOST LIKELY`: a dark popover lists up to 5 final scores, most common first, each marked Win, Loss or Draw with a bar and %, and `in 10,000 simulated weeks · top <n> cover <p>%`. The first row matches the score shown. It sits above Yahoo's table, not under it.
+5b. Hard-reload the Totals tab right after reloading the extension (cold data): while the forecast loads, a blue ring spins around Yahoo's round `vs` badge between the scores. It disappears when the panel (or the "could not be loaded" note) appears, and the badge looks as before.
 5. Hover `Win <p>%`: `Each player's L10 games replayed 10,000 times · <yours> vs <theirs> games left`.
 6. Games-left check: the hover counts starts after each day's lineup fill (bench players included). Yahoo's `Remaining` counts the games that fit the daily slots (whole roster but IL and Out players), so the note `<team> games left: ours <n>, Yahoo <m>` should not appear. If it does, our schedule disagrees with Yahoo's: note which team and day.
 6b. A team with more players than active slots on some days: no note, and the hover count matches Yahoo's `Remaining`.
