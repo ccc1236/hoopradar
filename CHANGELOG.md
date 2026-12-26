@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.3.14 - 2026-12-26
+
+- While the matchup forecast loads, a blue ring spins around Yahoo's round "vs" badge between the two scores. It goes away when the forecast (or its error note) appears.
+
 ## v0.3.13 - 2026-12-17
 
 - The radar card's threes axis is now labelled 3PTM, the same as Yahoo's column, instead of 3PM.
